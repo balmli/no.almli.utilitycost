@@ -6,13 +6,13 @@
 - App manifest and flow cards are defined in `app.json`, while entrypoint logic is in `app.ts`.
 
 ## Environment Setup
-- Use Node.js 18.20.8 (current Homey CLI baseline). Manage versions with `nvm` or matching tool.
+- Use Node.js 24 (Homey runs apps on Node.js 24). Manage versions with `nvm` or matching tool (`.nvmrc`). All @balmli/* packages and the app declare `"engines": {"node": ">=24"}`.
 - Install dependencies with `npm install`. The repo vendors `node_modules/`, but reinstall if packages drift.
 - Install the Homey CLI globally (`npm install -g homey`) when validating or running the app.
 - Copy any required secrets or test data into `data/` if new fixtures are needed; avoid committing sensitive info.
 
 ## Tooling & Commands
-- `npm run build`: Compile TypeScript sources to `build/`.
+- `npm run build`: Compile TypeScript sources to `.homeybuild/` (the Homey CLI requires this `outDir`).
 - `npm test`: Run mocha tests via `ts-node` and execute `homey app validate` afterward.
 - `npm run lint`: Apply ESLint rules aligned with `eslint-config-athom`.
 - Prefer `rg`, `ts-node`, and `eslint --fix` when automating searches or fixes; keep changes minimal and focused.

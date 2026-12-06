@@ -1,12 +1,21 @@
 {
-  "extends": "@tsconfig/node18/tsconfig.json",
+  "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
-    "outDir": "build/",
+    "outDir": "./.homeybuild",
     "paths": {
       "@balmli/homey-utility-prices": [
         "../node-homey-utility-prices"
       ]
-    }
-  }
+    },
+    "types": [
+      "node",
+      "mocha"
+    ]
+  },
+  "exclude": [
+    "node_modules",
+    ".homeybuild",
+    "tests"
+  ]
 }
