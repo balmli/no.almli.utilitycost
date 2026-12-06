@@ -1,7 +1,7 @@
 {
   "aenett": {
     "id": "aenett",
-    "description": "Agder Energi Nett",
+    "description": "Agder Energi Nett (nå Glitre Nett)",
     "settings": [
       {
         "validFrom": "2023-10-01",
@@ -12,9 +12,45 @@
         "gridCapacity15_20": 900,
         "gridCapacity20_25": 1125,
         "gridCapacityAverage": "3",
-        "gridEnergyDay": 0.5000,
-        "gridEnergyNight": 0.3800,
+        "gridEnergyDay": 0.5,
+        "gridEnergyNight": 0.38,
         "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-10-01",
+        "gridCapacity0_2": 165,
+        "gridCapacity2_5": 270,
+        "gridCapacity5_10": 455,
+        "gridCapacity10_15": 765,
+        "gridCapacity15_20": 1025,
+        "gridCapacity20_25": 1275,
+        "gridCapacity25_50": 2062.5,
+        "gridCapacity50_75": 3075,
+        "gridCapacity75_100": 4105,
+        "gridCapacity100_plus": 7190,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.45,
+        "gridEnergyNight": 0.3,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 185,
+        "gridCapacity2_5": 312.5,
+        "gridCapacity5_10": 525,
+        "gridCapacity10_15": 890,
+        "gridCapacity15_20": 1190,
+        "gridCapacity20_25": 1475,
+        "gridCapacity25_50": 2380,
+        "gridCapacity50_75": 3550,
+        "gridCapacity75_100": 4730,
+        "gridCapacity100_plus": 8290,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.48,
+        "gridEnergyNight": 0.33,
+        "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
       }
     ]
@@ -36,6 +72,44 @@
         "gridEnergyNight": 0.3786,
         "gridEnergyLowWeekends": true,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-01-01",
+        "gridCapacity0_2": 155,
+        "gridCapacity2_5": 250,
+        "gridCapacity5_10": 415,
+        "gridCapacity10_15": 600,
+        "gridCapacity15_20": 770,
+        "gridCapacity20_25": 940,
+        "gridCapacity25_50": 1800,
+        "gridCapacity50_75": 2650,
+        "gridCapacity75_100": 3500,
+        "gridCapacity100_plus": 6900,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.4613,
+        "gridEnergyNight": 0.2329,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 200,
+        "gridCapacity2_5": 325,
+        "gridCapacity5_10": 550,
+        "gridCapacity10_15": 1000,
+        "gridCapacity15_20": 1350,
+        "gridCapacity20_25": 1700,
+        "gridCapacity25_50": 2050,
+        "gridCapacity50_75": 3975,
+        "gridCapacity75_100": 5950,
+        "gridCapacity100_plus": 9000,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.6,
+        "gridEnergyNight": 0.3,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true,
+        "gridEnergyDayStart": 8,
+        "gridEnergyDayEnd": 20
       }
     ]
   },
@@ -54,6 +128,24 @@
         "gridCapacityAverage": "3",
         "gridEnergyDay": 0.4708,
         "gridEnergyNight": 0.3708,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true
+      },
+      {
+        "validFrom": "2026-08-01",
+        "gridCapacity0_2": 281,
+        "gridCapacity2_5": 350,
+        "gridCapacity5_10": 419,
+        "gridCapacity10_15": 688,
+        "gridCapacity15_20": 831,
+        "gridCapacity20_25": 969,
+        "gridCapacity25_50": 1381,
+        "gridCapacity50_75": 1519,
+        "gridCapacity75_100": 1656,
+        "gridCapacity100_plus": 2069,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.4204,
+        "gridEnergyNight": 0.3204,
         "gridEnergyLowWeekends": true,
         "gridEnergyLowHoliday": true
       }
@@ -90,6 +182,24 @@
         "gridEnergyNight": 0.3751,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-09-01",
+        "gridCapacity0_2": 160,
+        "gridCapacity2_5": 233,
+        "gridCapacity5_10": 331,
+        "gridCapacity10_15": 496,
+        "gridCapacity15_20": 638,
+        "gridCapacity20_25": 803,
+        "gridCapacity25_50": 1133,
+        "gridCapacity50_75": 1511,
+        "gridCapacity75_100": 1894,
+        "gridCapacity100_plus": 2275,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.3516,
+        "gridEnergyNight": 0.1641,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
@@ -106,8 +216,8 @@
         "gridCapacity15_20": 620,
         "gridCapacity20_25": 755,
         "gridCapacityAverage": "3",
-        "gridEnergyDay": 0.4250,
-        "gridEnergyNight": 0.3250,
+        "gridEnergyDay": 0.425,
+        "gridEnergyNight": 0.325,
         "gridEnergyLowWeekends": true,
         "gridEnergyLowHoliday": true
       },
@@ -122,6 +232,42 @@
         "gridCapacityAverage": "3",
         "gridEnergyDay": 0.4865,
         "gridEnergyNight": 0.3865,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true
+      },
+      {
+        "validFrom": "2026-07-01",
+        "gridCapacity0_2": 150,
+        "gridCapacity2_5": 250,
+        "gridCapacity5_10": 420,
+        "gridCapacity10_15": 585,
+        "gridCapacity15_20": 755,
+        "gridCapacity20_25": 925,
+        "gridCapacity25_50": 1760,
+        "gridCapacity50_75": 2600,
+        "gridCapacity75_100": 3440,
+        "gridCapacity100_plus": 6800,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.464,
+        "gridEnergyNight": 0.314,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 175,
+        "gridCapacity2_5": 290,
+        "gridCapacity5_10": 480,
+        "gridCapacity10_15": 670,
+        "gridCapacity15_20": 865,
+        "gridCapacity20_25": 1060,
+        "gridCapacity25_50": 2010,
+        "gridCapacity50_75": 2975,
+        "gridCapacity75_100": 3940,
+        "gridCapacity100_plus": 7790,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.515,
+        "gridEnergyNight": 0.347,
         "gridEnergyLowWeekends": true,
         "gridEnergyLowHoliday": true
       }
@@ -158,6 +304,24 @@
         "gridEnergyNight": 0.3849,
         "gridEnergyLowWeekends": true,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-01-01",
+        "gridCapacity0_2": 360,
+        "gridCapacity2_5": 360,
+        "gridCapacity5_10": 460,
+        "gridCapacity10_15": 560,
+        "gridCapacity15_20": 660,
+        "gridCapacity20_25": 760,
+        "gridCapacity25_50": 2200,
+        "gridCapacity50_75": 3200,
+        "gridCapacity75_100": 4200,
+        "gridCapacity100_plus": 5200,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.4516,
+        "gridEnergyNight": 0.3516,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
@@ -178,12 +342,30 @@
         "gridEnergyNight": 0.3604,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-11-01",
+        "gridCapacity0_2": 300,
+        "gridCapacity2_5": 387.5,
+        "gridCapacity5_10": 550,
+        "gridCapacity10_15": 862.5,
+        "gridCapacity15_20": 1087.5,
+        "gridCapacity20_25": 1393.8,
+        "gridCapacity25_50": 1856.3,
+        "gridCapacity50_75": 3062.5,
+        "gridCapacity75_100": 3625,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.3641,
+        "gridEnergyNight": 0.2704,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
   "glitre": {
     "id": "glitre",
-    "description": "Glitre Energi",
+    "description": "Glitre Nett",
     "settings": [
       {
         "validFrom": "2025-01-01",
@@ -198,12 +380,48 @@
         "gridEnergyNight": 0.3269,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-10-01",
+        "gridCapacity0_2": 165,
+        "gridCapacity2_5": 270,
+        "gridCapacity5_10": 455,
+        "gridCapacity10_15": 765,
+        "gridCapacity15_20": 1025,
+        "gridCapacity20_25": 1275,
+        "gridCapacity25_50": 2062.5,
+        "gridCapacity50_75": 3075,
+        "gridCapacity75_100": 4105,
+        "gridCapacity100_plus": 7190,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.45,
+        "gridEnergyNight": 0.3,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 185,
+        "gridCapacity2_5": 312.5,
+        "gridCapacity5_10": 525,
+        "gridCapacity10_15": 890,
+        "gridCapacity15_20": 1190,
+        "gridCapacity20_25": 1475,
+        "gridCapacity25_50": 2380,
+        "gridCapacity50_75": 3550,
+        "gridCapacity75_100": 4730,
+        "gridCapacity100_plus": 8290,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.48,
+        "gridEnergyNight": 0.33,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
   "isaltennett": {
     "id": "isaltennett",
-    "description": "ISalten Nett",
+    "description": "ISalten Nett (nå Stram)",
     "settings": [
       {
         "validFrom": "2023-10-01",
@@ -218,6 +436,24 @@
         "gridEnergyNight": 0.0583,
         "gridEnergyLowWeekends": true,
         "gridEnergyLowHoliday": true
+      },
+      {
+        "validFrom": "2026-01-01",
+        "gridCapacity0_2": 110,
+        "gridCapacity2_5": 330,
+        "gridCapacity5_10": 441,
+        "gridCapacity10_15": 551,
+        "gridCapacity15_20": 661,
+        "gridCapacity20_25": 771,
+        "gridCapacity25_50": 1982,
+        "gridCapacity50_75": 3194,
+        "gridCapacity75_100": 4405,
+        "gridCapacity100_plus": 6828,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.2224,
+        "gridEnergyNight": 0.1224,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true
       }
     ]
   },
@@ -227,15 +463,33 @@
     "settings": [
       {
         "validFrom": "2023-10-01",
-        "gridCapacity0_2": 381.70,
-        "gridCapacity2_5": 381.70,
-        "gridCapacity5_10": 474.10,
-        "gridCapacity10_15": 629.20,
-        "gridCapacity15_20": 839.30,
-        "gridCapacity20_25": 1049.40,
+        "gridCapacity0_2": 381.7,
+        "gridCapacity2_5": 381.7,
+        "gridCapacity5_10": 474.1,
+        "gridCapacity10_15": 629.2,
+        "gridCapacity15_20": 839.3,
+        "gridCapacity20_25": 1049.4,
         "gridCapacityAverage": "3",
         "gridEnergyDay": 0.3855,
         "gridEnergyNight": 0.3855,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-01-01",
+        "gridCapacity0_2": 480.65,
+        "gridCapacity2_5": 480.65,
+        "gridCapacity5_10": 597.01,
+        "gridCapacity10_15": 792.33,
+        "gridCapacity15_20": 1056.89,
+        "gridCapacity20_25": 1321.46,
+        "gridCapacity25_50": 2641.53,
+        "gridCapacity50_75": 3962.99,
+        "gridCapacity75_100": 5284.44,
+        "gridCapacity100_plus": 7925.98,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.322,
+        "gridEnergyNight": 0.322,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
       }
@@ -272,6 +526,24 @@
         "gridEnergyNight": 0.4397,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-05-01",
+        "gridCapacity0_2": 268.75,
+        "gridCapacity2_5": 268.75,
+        "gridCapacity5_10": 458.75,
+        "gridCapacity10_15": 647.5,
+        "gridCapacity15_20": 837.5,
+        "gridCapacity20_25": 1027.5,
+        "gridCapacity25_50": 1596.25,
+        "gridCapacity50_75": 0,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.2442,
+        "gridEnergyNight": 0.2442,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
@@ -290,6 +562,24 @@
         "gridCapacityAverage": "3",
         "gridEnergyDay": 0.4551,
         "gridEnergyNight": 0.3451,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true
+      },
+      {
+        "validFrom": "2026-12-01",
+        "gridCapacity0_2": 281,
+        "gridCapacity2_5": 281,
+        "gridCapacity5_10": 436,
+        "gridCapacity10_15": 614,
+        "gridCapacity15_20": 791,
+        "gridCapacity20_25": 970,
+        "gridCapacity25_50": 1621,
+        "gridCapacity50_75": 2510,
+        "gridCapacity75_100": 3399,
+        "gridCapacity100_plus": 4881,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.3753,
+        "gridEnergyNight": 0.2753,
         "gridEnergyLowWeekends": true,
         "gridEnergyLowHoliday": true
       }
@@ -312,6 +602,24 @@
         "gridEnergyNight": 0.4051,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-07-01",
+        "gridCapacity0_2": 299,
+        "gridCapacity2_5": 373,
+        "gridCapacity5_10": 448,
+        "gridCapacity10_15": 745,
+        "gridCapacity15_20": 895,
+        "gridCapacity20_25": 1044,
+        "gridCapacity25_50": 1491,
+        "gridCapacity50_75": 1640,
+        "gridCapacity75_100": 1790,
+        "gridCapacity100_plus": 2236,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.3867,
+        "gridEnergyNight": 0.2867,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
@@ -332,6 +640,42 @@
         "gridEnergyNight": 0.5251,
         "gridEnergyLowWeekends": true,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-01-01",
+        "gridCapacity0_2": 150,
+        "gridCapacity2_5": 250,
+        "gridCapacity5_10": 400,
+        "gridCapacity10_15": 650,
+        "gridCapacity15_20": 900,
+        "gridCapacity20_25": 1150,
+        "gridCapacity25_50": 0,
+        "gridCapacity50_75": 0,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.4216,
+        "gridEnergyNight": 0.2716,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 165,
+        "gridCapacity2_5": 275,
+        "gridCapacity5_10": 440,
+        "gridCapacity10_15": 715,
+        "gridCapacity15_20": 990,
+        "gridCapacity20_25": 1265,
+        "gridCapacity25_50": 2365,
+        "gridCapacity50_75": 0,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.449,
+        "gridEnergyNight": 0.299,
+        "gridEnergyLowWeekends": true,
+        "gridEnergyLowHoliday": true
       }
     ]
   },
@@ -350,6 +694,24 @@
         "gridCapacityAverage": "3",
         "gridEnergyDay": 0.4858,
         "gridEnergyNight": 0.4108,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-10-01",
+        "gridCapacity0_2": 281,
+        "gridCapacity2_5": 418,
+        "gridCapacity5_10": 694,
+        "gridCapacity10_15": 919,
+        "gridCapacity15_20": 1162,
+        "gridCapacity20_25": 1455,
+        "gridCapacity25_50": 1833,
+        "gridCapacity50_75": 2449,
+        "gridCapacity75_100": 3272,
+        "gridCapacity100_plus": 4372,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.4737,
+        "gridEnergyNight": 0.395,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
       }
@@ -372,12 +734,30 @@
         "gridEnergyNight": 0.4599,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-10-01",
+        "gridCapacity0_2": 275,
+        "gridCapacity2_5": 275,
+        "gridCapacity5_10": 413,
+        "gridCapacity10_15": 625,
+        "gridCapacity15_20": 938,
+        "gridCapacity20_25": 1250,
+        "gridCapacity25_50": 1746,
+        "gridCapacity50_75": 2620,
+        "gridCapacity75_100": 3250,
+        "gridCapacity100_plus": 3750,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.4891,
+        "gridEnergyNight": 0.4266,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
   "morenett": {
     "id": "morenett",
-    "description": "Mørenett",
+    "description": "Mørenett (nå Linja)",
     "settings": [
       {
         "validFrom": "2023-10-01",
@@ -390,6 +770,24 @@
         "gridCapacityAverage": "3",
         "gridEnergyDay": 0.4051,
         "gridEnergyNight": 0.3301,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-07-01",
+        "gridCapacity0_2": 299,
+        "gridCapacity2_5": 373,
+        "gridCapacity5_10": 448,
+        "gridCapacity10_15": 745,
+        "gridCapacity15_20": 895,
+        "gridCapacity20_25": 1044,
+        "gridCapacity25_50": 1491,
+        "gridCapacity50_75": 1640,
+        "gridCapacity75_100": 1790,
+        "gridCapacity100_plus": 2236,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.3867,
+        "gridEnergyNight": 0.2867,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
       }
@@ -412,12 +810,120 @@
         "gridEnergyNight": 0.3293,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-01-01",
+        "gridCapacity0_2": 137.5,
+        "gridCapacity2_5": 250,
+        "gridCapacity5_10": 425,
+        "gridCapacity10_15": 625,
+        "gridCapacity15_20": 812.5,
+        "gridCapacity20_25": 1025,
+        "gridCapacity25_50": 1750,
+        "gridCapacity50_75": 2750,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.2604,
+        "gridEnergyNight": 0.1354,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-05-01",
+        "gridCapacity0_2": 137.5,
+        "gridCapacity2_5": 250,
+        "gridCapacity5_10": 425,
+        "gridCapacity10_15": 625,
+        "gridCapacity15_20": 812.5,
+        "gridCapacity20_25": 1025,
+        "gridCapacity25_50": 1750,
+        "gridCapacity50_75": 2750,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.2466,
+        "gridEnergyNight": 0.1216,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-11-01",
+        "gridCapacity0_2": 137.5,
+        "gridCapacity2_5": 250,
+        "gridCapacity5_10": 425,
+        "gridCapacity10_15": 625,
+        "gridCapacity15_20": 812.5,
+        "gridCapacity20_25": 1025,
+        "gridCapacity25_50": 1750,
+        "gridCapacity50_75": 2750,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.2604,
+        "gridEnergyNight": 0.1354,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 212.5,
+        "gridCapacity2_5": 375,
+        "gridCapacity5_10": 637.5,
+        "gridCapacity10_15": 937.5,
+        "gridCapacity15_20": 1225,
+        "gridCapacity20_25": 1550,
+        "gridCapacity25_50": 2637.5,
+        "gridCapacity50_75": 4150,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.2853,
+        "gridEnergyNight": 0.1603,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2027-05-01",
+        "gridCapacity0_2": 212.5,
+        "gridCapacity2_5": 375,
+        "gridCapacity5_10": 637.5,
+        "gridCapacity10_15": 937.5,
+        "gridCapacity15_20": 1225,
+        "gridCapacity20_25": 1550,
+        "gridCapacity25_50": 2637.5,
+        "gridCapacity50_75": 4150,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.254,
+        "gridEnergyNight": 0.129,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2027-11-01",
+        "gridCapacity0_2": 212.5,
+        "gridCapacity2_5": 375,
+        "gridCapacity5_10": 637.5,
+        "gridCapacity10_15": 937.5,
+        "gridCapacity15_20": 1225,
+        "gridCapacity20_25": 1550,
+        "gridCapacity25_50": 2637.5,
+        "gridCapacity50_75": 4150,
+        "gridCapacity75_100": 0,
+        "gridCapacity100_plus": 0,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.2853,
+        "gridEnergyNight": 0.1603,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
   "norgesnett": {
     "id": "norgesnett",
-    "description": "Norgesnett",
+    "description": "Norgesnett (nå Glitre Nett)",
     "settings": [
       {
         "validFrom": "2023-10-01",
@@ -432,12 +938,48 @@
         "gridEnergyNight": 0.3056,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-10-01",
+        "gridCapacity0_2": 165,
+        "gridCapacity2_5": 270,
+        "gridCapacity5_10": 455,
+        "gridCapacity10_15": 765,
+        "gridCapacity15_20": 1025,
+        "gridCapacity20_25": 1275,
+        "gridCapacity25_50": 2062.5,
+        "gridCapacity50_75": 3075,
+        "gridCapacity75_100": 4105,
+        "gridCapacity100_plus": 7190,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.45,
+        "gridEnergyNight": 0.3,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 185,
+        "gridCapacity2_5": 312.5,
+        "gridCapacity5_10": 525,
+        "gridCapacity10_15": 890,
+        "gridCapacity15_20": 1190,
+        "gridCapacity20_25": 1475,
+        "gridCapacity25_50": 2380,
+        "gridCapacity50_75": 3550,
+        "gridCapacity75_100": 4730,
+        "gridCapacity100_plus": 8290,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.48,
+        "gridEnergyNight": 0.33,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
   "tensio": {
     "id": "tensio",
-    "description": "Tensio",
+    "description": "Tensio TS (Trøndelag Sør)",
     "settings": [
       {
         "validFrom": "2023-10-01",
@@ -452,12 +994,48 @@
         "gridEnergyNight": 0.2839,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-07-01",
+        "gridCapacity0_2": 131,
+        "gridCapacity2_5": 233,
+        "gridCapacity5_10": 397,
+        "gridCapacity10_15": 585,
+        "gridCapacity15_20": 775,
+        "gridCapacity20_25": 964,
+        "gridCapacity25_50": 1655,
+        "gridCapacity50_75": 2599,
+        "gridCapacity75_100": 3544,
+        "gridCapacity100_plus": 5117,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.3779,
+        "gridEnergyNight": 0.2379,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 162,
+        "gridCapacity2_5": 289,
+        "gridCapacity5_10": 492,
+        "gridCapacity10_15": 725,
+        "gridCapacity15_20": 961,
+        "gridCapacity20_25": 1195,
+        "gridCapacity25_50": 2052,
+        "gridCapacity50_75": 3223,
+        "gridCapacity75_100": 4395,
+        "gridCapacity100_plus": 6345,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.4353,
+        "gridEnergyNight": 0.2678,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
   "tensionord": {
     "id": "tensionord",
-    "description": "Tensio Trøndelag Nord",
+    "description": "Tensio TN (Trøndelag Nord)",
     "settings": [
       {
         "validFrom": "2024-01-01",
@@ -486,12 +1064,48 @@
         "gridEnergyNight": 0.3918,
         "gridEnergyLowWeekends": false,
         "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2026-07-01",
+        "gridCapacity0_2": 141,
+        "gridCapacity2_5": 284,
+        "gridCapacity5_10": 512,
+        "gridCapacity10_15": 776,
+        "gridCapacity15_20": 1041,
+        "gridCapacity20_25": 1305,
+        "gridCapacity25_50": 2274,
+        "gridCapacity50_75": 3598,
+        "gridCapacity75_100": 4921,
+        "gridCapacity100_plus": 7123,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.4416,
+        "gridEnergyNight": 0.2729,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
+      },
+      {
+        "validFrom": "2027-01-01",
+        "gridCapacity0_2": 169,
+        "gridCapacity2_5": 341,
+        "gridCapacity5_10": 614,
+        "gridCapacity10_15": 931,
+        "gridCapacity15_20": 1249,
+        "gridCapacity20_25": 1566,
+        "gridCapacity25_50": 2729,
+        "gridCapacity50_75": 4318,
+        "gridCapacity75_100": 5905,
+        "gridCapacity100_plus": 8548,
+        "gridCapacityAverage": "3",
+        "gridEnergyDay": 0.499,
+        "gridEnergyNight": 0.3028,
+        "gridEnergyLowWeekends": false,
+        "gridEnergyLowHoliday": false
       }
     ]
   },
   "vonett": {
     "id": "vonett",
-    "description": "Vonett",
+    "description": "Vonett (nå Tendranett)",
     "settings": [
       {
         "validFrom": "2023-05-01",

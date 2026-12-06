@@ -198,3 +198,35 @@ describe('Grid tariff', function () {
         });
     });
 });
+
+describe('data/gridprices.json', function () {
+    const data = require('../data/gridprices.json');
+    const companies = require('../data/gridcompanies.json').companies;
+    const required = ['gridCapacity0_2', 'gridCapacity2_5', 'gridCapacity5_10', 'gridCapacity10_15', 'gridCapacity15_20',
+        'gridCapacity20_25', 'gridCapacityAverage', 'gridEnergyDay', 'gridEnergyNight', 'gridEnergyLowWeekends'];
+
+    it('All entries are valid', function () {
+        for (const [id, config] of Object.entries<any>(data)) {
+            expect(config.id, id).to.equal(id);
+            const settings = Array.isArray(config.settings) ? config.settings : [config.settings];
+            for (const s of settings) {
+                const ctx = `${id} ${s.validFrom}`;
+                required.forEach(k => expect(s[k], `${ctx} ${k}`).to.not.equal(undefined));
+                expect(s.validFrom, ctx).to.match(/^\d{4}-\d{2}-\d{2}$/);
+                expect(s.gridEnergyDay, ctx).to.be.within(0, 2);
+                expect(s.gridEnergyNight, ctx).to.be.within(0, 2);
+                expect(s.gridEnergyNight, ctx).to.be.at.most(s.gridEnergyDay);
+                const ds = toDeviceGridSettings(s);
+                expect(ds.gridEnergyDayStart, ctx).to.be.below(ds.gridEnergyDayEnd);
+                const caps = ['gridCapacity0_2', 'gridCapacity2_5', 'gridCapacity5_10', 'gridCapacity10_15', 'gridCapacity15_20',
+                    'gridCapacity20_25', 'gridCapacity25_50', 'gridCapacity50_75', 'gridCapacity75_100', 'gridCapacity100_plus']
+                    .map(k => ds[k]).filter(v => v > 0);
+                caps.forEach((v, i) => i > 0 && expect(v, `${ctx} tier ${i}`).to.be.at.least(caps[i - 1]));
+            }
+        }
+    });
+
+    it('All companies have a price page link', function () {
+        Object.keys(data).forEach(id => expect(companies[id]?.priceUrl, id).to.match(/^https:\/\//));
+    });
+});
