@@ -6,5 +6,8 @@
     "invalid_cost_formula_msg": "Ugyldig formel for strømpris: __message__",
     "invalid_cost_formula_fixed_amount": "Ugyldig formel for månedlig fastbeløp for strøm",
     "invalid_cost_formula_fixed_amount_msg": "Ugyldig formel for månedlig fastbeløp for strøm: __message__"
+  },
+  "settings": {
+    "gridEnergyDayStartBeforeEnd": "Dagtid må starte før den slutter"
   }
 }

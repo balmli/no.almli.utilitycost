@@ -10,11 +10,18 @@ export class DeviceSettings {
     gridCapacity10_15!: number;
     gridCapacity15_20!: number;
     gridCapacity20_25!: number;
+    gridCapacity25_50?: number;
+    gridCapacity50_75?: number;
+    gridCapacity75_100?: number;
+    gridCapacity100_plus?: number;
     gridCapacityAverage!: string;
 
     gridEnergyDay!: number;
     gridEnergyNight!: number;
     gridEnergyLowWeekends!: boolean;
+    gridEnergyLowHoliday?: boolean;
+    gridEnergyDayStart?: number;
+    gridEnergyDayEnd?: number;
 
     priceDecimals!: number;
     dailyConsumptionExclTaxes!: string;

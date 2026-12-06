@@ -1333,6 +1333,82 @@
               }
             },
             {
+              "id": "gridCapacity25_50",
+              "type": "number",
+              "label": {
+                "en": "25-50 kW",
+                "no": "25-50 kW"
+              },
+              "hint": {
+                "en": "Grid capacity 25 - 50 kW incl. taxes. Set to 0 if the grid company has no separate tier, then the price for the tier below is used.",
+                "no": "Kapasitetsledd for nettleie 25 - 50 kW inkl. mva og avgifter. Sett til 0 hvis nettselskapet ikke har eget trinn, da brukes prisen for trinnet under."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 99999,
+              "units": {
+                "en": "kr/month",
+                "no": "kr/mnd"
+              }
+            },
+            {
+              "id": "gridCapacity50_75",
+              "type": "number",
+              "label": {
+                "en": "50-75 kW",
+                "no": "50-75 kW"
+              },
+              "hint": {
+                "en": "Grid capacity 50 - 75 kW incl. taxes. Set to 0 if the grid company has no separate tier, then the price for the tier below is used.",
+                "no": "Kapasitetsledd for nettleie 50 - 75 kW inkl. mva og avgifter. Sett til 0 hvis nettselskapet ikke har eget trinn, da brukes prisen for trinnet under."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 99999,
+              "units": {
+                "en": "kr/month",
+                "no": "kr/mnd"
+              }
+            },
+            {
+              "id": "gridCapacity75_100",
+              "type": "number",
+              "label": {
+                "en": "75-100 kW",
+                "no": "75-100 kW"
+              },
+              "hint": {
+                "en": "Grid capacity 75 - 100 kW incl. taxes. Set to 0 if the grid company has no separate tier, then the price for the tier below is used.",
+                "no": "Kapasitetsledd for nettleie 75 - 100 kW inkl. mva og avgifter. Sett til 0 hvis nettselskapet ikke har eget trinn, da brukes prisen for trinnet under."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 99999,
+              "units": {
+                "en": "kr/month",
+                "no": "kr/mnd"
+              }
+            },
+            {
+              "id": "gridCapacity100_plus",
+              "type": "number",
+              "label": {
+                "en": "> 100 kW",
+                "no": "> 100 kW"
+              },
+              "hint": {
+                "en": "Grid capacity over 100 kW incl. taxes. Set to 0 if the grid company has no separate tier, then the price for the tier below is used.",
+                "no": "Kapasitetsledd for nettleie over 100 kW inkl. mva og avgifter. Sett til 0 hvis nettselskapet ikke har eget trinn, da brukes prisen for trinnet under."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 99999,
+              "units": {
+                "en": "kr/month",
+                "no": "kr/mnd"
+              }
+            },
+            {
               "id": "gridCapacityAverage",
               "type": "dropdown",
               "label": {
@@ -1378,8 +1454,8 @@
                 "no": "Dagtid"
               },
               "hint": {
-                "en": "Grid energy price 06:00 - 22:00 per kWh incl. taxes.",
-                "no": "Energiledd 06:00 - 22:00 pr. kWh inkl. mva og avgifter."
+                "en": "Grid energy price in the day window per kWh incl. taxes.",
+                "no": "Energiledd på dagtid pr. kWh inkl. mva og avgifter."
               },
               "value": 0.499,
               "min": 0,
@@ -1397,8 +1473,8 @@
                 "no": "Natt og helg"
               },
               "hint": {
-                "en": "Grid energy price 22:00 - 06:00 and weekends per kWh incl. taxes.",
-                "no": "Energiledd 22:00 - 06:00 og helg pr. kWh inkl. mva og avgifter."
+                "en": "Grid energy price outside the day window, and in weekends/public holidays if selected, per kWh incl. taxes.",
+                "no": "Energiledd utenom dagtid, og i helger/helligdager hvis valgt, pr. kWh inkl. mva og avgifter."
               },
               "value": 0.399,
               "min": 0,
@@ -1420,6 +1496,59 @@
                 "no": "Velges hvis det er lav pris i helgene."
               },
               "value": true
+            },
+            {
+              "id": "gridEnergyLowHoliday",
+              "type": "checkbox",
+              "label": {
+                "en": "Low price on public holidays",
+                "no": "Lav pris på helligdager"
+              },
+              "hint": {
+                "en": "Check if the low price is used on Norwegian public holidays.",
+                "no": "Velges hvis det er lav pris på helligdager."
+              },
+              "value": false
+            },
+            {
+              "id": "gridEnergyDayStart",
+              "type": "number",
+              "label": {
+                "en": "Day starts",
+                "no": "Dagtid starter"
+              },
+              "hint": {
+                "en": "Hour when the day price starts (local time). Default 6.",
+                "no": "Time når dagpris starter (lokal tid). Standard 6."
+              },
+              "value": 6,
+              "min": 0,
+              "max": 23,
+              "step": 1,
+              "units": {
+                "en": "hour",
+                "no": "time"
+              }
+            },
+            {
+              "id": "gridEnergyDayEnd",
+              "type": "number",
+              "label": {
+                "en": "Day ends",
+                "no": "Dagtid slutter"
+              },
+              "hint": {
+                "en": "Hour when the day price ends (local time). Default 22.",
+                "no": "Time når dagpris slutter (lokal tid). Standard 22."
+              },
+              "value": 22,
+              "min": 1,
+              "max": 24,
+              "step": 1,
+              "units": {
+                "en": "hour",
+                "no": "time"
+              }
             }
           ]
         },
@@ -1513,16 +1642,6 @@
       },
       "class": "other",
       "capabilitiesOptions": {
-        "meter_consumption_maxmonth": {
-          "title": {
-            "en": "Max. hourly consumption",
-            "no": "Maks. forbruk for time"
-          },
-          "desc": {
-            "en": "Maximum consumption for an hour this month.",
-            "no": "Maksimum forbruk for en time i gjeldende måned."
-          }
-        },
         "meter_price_incl": {
           "decimals": 5
         },
@@ -1557,6 +1676,16 @@
           "title": {
             "en": "Energy this year",
             "no": "Energi dette året"
+          }
+        },
+        "meter_consumption_maxmonth": {
+          "title": {
+            "en": "Max. hourly consumption",
+            "no": "Maks. forbruk for time"
+          },
+          "desc": {
+            "en": "Maximum consumption for an hour this month.",
+            "no": "Maksimum forbruk for en time i gjeldende måned."
           }
         }
       },

@@ -1,0 +1,19 @@
+{
+  "id": "gridCapacity25_50",
+  "type": "number",
+  "label": {
+    "en": "25-50 kW",
+    "no": "25-50 kW"
+  },
+  "hint": {
+    "en": "Grid capacity 25 - 50 kW incl. taxes. Set to 0 if the grid company has no separate tier, then the price for the tier below is used.",
+    "no": "Kapasitetsledd for nettleie 25 - 50 kW inkl. mva og avgifter. Sett til 0 hvis nettselskapet ikke har eget trinn, da brukes prisen for trinnet under."
+  },
+  "value": 0,
+  "min": 0,
+  "max": 99999,
+  "units": {
+    "en": "kr/month",
+    "no": "kr/mnd"
+  }
+}

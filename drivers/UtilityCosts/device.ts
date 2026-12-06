@@ -15,7 +15,8 @@ import {
 import {BaseDevice} from '../../lib/BaseDevice';
 
 import {DeviceSettings} from '../../lib/types';
-import {GridPriceFetcher, GridPricesFetchClient, GridSettings, GridSettingsConfig} from "@balmli/homey-grid-prices";
+import {gridSettingsChanged, selectGridSettings, toDeviceGridSettings} from '../../lib/gridSettings';
+import {GridPriceFetcher, GridPricesFetchClient, GridSettingsConfig} from "@balmli/homey-grid-prices";
 
 module.exports = class UtilityCostsDevice extends BaseDevice {
 
@@ -23,6 +24,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     priceFetcher!: PriceFetcher;
     gridPricesFetchClient!: GridPricesFetchClient;
     gridPriceFetcher!: GridPriceFetcher;
+    lastGridPricesDay?: string;
 
     async onInit(): Promise<void> {
         super.onInit();
@@ -237,6 +239,11 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
         if (changedKeys.includes('priceDecimals')) {
             await this.updatePriceDecimals(newSettings.priceDecimals);
         }
+        if (changedKeys.includes('gridEnergyDayStart') || changedKeys.includes('gridEnergyDayEnd')) {
+            if (!(newSettings.gridEnergyDayStart < newSettings.gridEnergyDayEnd)) {
+                throw new Error(this.homey.__('settings.gridEnergyDayStartBeforeEnd'));
+            }
+        }
         const ds: DeviceSettings = {
             ...newSettings
         };
@@ -265,33 +272,50 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
 
     async gridPricesEvent(prices: GridSettingsConfig) {
         this.logger.debug(`Received Grid prices: ${JSON.stringify(prices)}`);
-        const settings = this.getCurrentGridSettings(prices);
-        if (settings) {
-            this.logger.info(`Got current Grid prices: ${JSON.stringify(settings)}`);
-            this.setSettings({
-                ...settings
-            });
+        await this.applyGridPrices(prices, moment());
+    }
+
+    /**
+     * Apply the grid settings valid at the given time, both to the device settings and to the device handler.
+     */
+    async applyGridPrices(prices: GridSettingsConfig | undefined, aDate: any) {
+        try {
+            const current = selectGridSettings(prices?.settings, aDate);
+            if (!current) {
+                return;
+            }
+            const gridSettings = toDeviceGridSettings(current);
+            const settings = this.getSettings();
+            if (!gridSettingsChanged(settings, gridSettings)) {
+                return;
+            }
+            this.logger.info(`Got current Grid prices: ${JSON.stringify(gridSettings)}`);
+            const ds: DeviceSettings = {
+                ...settings,
+                ...gridSettings
+            };
+            await this.setSettings(gridSettings);
+            this._dh.setSettings(ds);
+        } catch (err) {
+            this.logger.error('Applying grid prices failed:', err);
         }
     }
 
-    private getCurrentGridSettings = (prices: GridSettingsConfig): GridSettings => {
-        if (!Array.isArray(prices.settings)) {
-            return prices.settings;
+    /**
+     * Re-apply the stored grid prices when the local date changes, so new prices are used from local midnight.
+     */
+    async checkGridPricesForNewDay(localTime: any) {
+        const day = moment(localTime).format('YYYY-MM-DD');
+        if (this.lastGridPricesDay === day) {
+            return;
         }
-
-        const currentDate = new Date();
-        let currentSettings: GridSettings | undefined = undefined;
-        let currentSettingsDate = new Date(1970, 1, 1);
-
-        for (const setting of prices.settings) {
-            const validFromDate = setting.validFrom ? new Date(setting.validFrom) : new Date(1970, 1, 1);
-            if (currentDate >= validFromDate && (!currentSettings || validFromDate > currentSettingsDate)) {
-                currentSettings = setting;
-                currentSettingsDate = validFromDate;
-            }
+        this.lastGridPricesDay = day;
+        const gridCompany = this.getSetting('gridCompany');
+        if (!gridCompany || gridCompany === 'not_set') {
+            return;
         }
-
-        return currentSettings ?? prices.settings[0];
+        const prices = this.gridPricesFetchClient.getPrices(this, {gridCompany});
+        await this.applyGridPrices(prices, localTime);
     }
 
     async doCheckTime() {
@@ -305,6 +329,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
             if (settings.priceCalcMethod === 'fixed') {
                 await this.onFixedPrices();
             }
+            await this.checkGridPricesForNewDay(localTime);
             await this._dh.gridPriceCalculation(localTime);
             if (this._dh.getStoreValues().consumptionMinute) {
                 this.commandQueue.add(async () => {

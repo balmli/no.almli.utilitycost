@@ -73,6 +73,22 @@
         "$extends": "gridCapacity20_25"
       },
       {
+        "id": "gridCapacity25_50",
+        "$extends": "gridCapacity25_50"
+      },
+      {
+        "id": "gridCapacity50_75",
+        "$extends": "gridCapacity50_75"
+      },
+      {
+        "id": "gridCapacity75_100",
+        "$extends": "gridCapacity75_100"
+      },
+      {
+        "id": "gridCapacity100_plus",
+        "$extends": "gridCapacity100_plus"
+      },
+      {
         "id": "gridCapacityAverage",
         "$extends": "gridCapacityAverage"
       }
@@ -96,6 +112,18 @@
       {
         "id": "gridEnergyLowWeekends",
         "$extends": "gridEnergyLowWeekends"
+      },
+      {
+        "id": "gridEnergyLowHoliday",
+        "$extends": "gridEnergyLowHoliday"
+      },
+      {
+        "id": "gridEnergyDayStart",
+        "$extends": "gridEnergyDayStart"
+      },
+      {
+        "id": "gridEnergyDayEnd",
+        "$extends": "gridEnergyDayEnd"
       }
     ]
   },
