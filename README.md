@@ -33,7 +33,7 @@ Homey app for calculating electricity and grid costs in Norway. The app tracks c
 - `drivers/`: Device driver and capability handlers.
 - `lib/`: Pricing logic, calculation utilities, and data loaders.
 - `data/`: JSON datasets for grid and electricity tariffs.
-- `tests/`: Mocha/Chai test suites executed via `ts-node`.
+- `tests/`: Mocha/Chai test suites, run with `tsx` (config in `.mocharc.json`; `tests/setup.ts` sets TZ=Europe/Oslo).
 - `assets/`: Icons and imagery used by the app.
 
 ## Releasing

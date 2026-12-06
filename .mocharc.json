@@ -1,0 +1,5 @@
+{
+  "require": ["tsx/cjs", "tests/setup.ts"],
+  "spec": ["tests/**/*.ts"],
+  "ignore": ["tests/setup.ts"]
+}
