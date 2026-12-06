@@ -43,7 +43,7 @@ Homey app for calculating electricity and grid costs in Norway. The app tracks c
 4. Package and publish through the Homey developer portal, then tag the repository (`v<major.minor.patch>`).
 
 ## Additional Documentation
-- `AGENT.md`: Guidance for AI assistants contributing to this codebase.
+- `AGENTS.md`: Guidance for AI assistants contributing to this codebase.
 - `CHANGELOG.md`: Historical release notes.
 - `CONTRIBUTING.md`: Contribution guidelines and code of conduct.
 
