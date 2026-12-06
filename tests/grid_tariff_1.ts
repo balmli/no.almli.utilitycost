@@ -226,6 +226,14 @@ describe('data/gridprices.json', function () {
         }
     });
 
+    it('Settings are sorted by validFrom, unique and not empty', function () {
+        for (const [id, config] of Object.entries<any>(data)) {
+            expect(config.settings, id).to.be.an('array').that.is.not.empty;
+            const dates = config.settings.map((s: any) => s.validFrom);
+            expect(dates, id).to.deep.equal([...new Set(dates)].sort());
+        }
+    });
+
     it('All companies have a price page link', function () {
         Object.keys(data).forEach(id => expect(companies[id]?.priceUrl, id).to.match(/^https:\/\//));
     });
