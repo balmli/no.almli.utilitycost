@@ -4,7 +4,7 @@
   "main": "app.ts",
   "scripts": {
     "build": "tsc",
-    "test": "env TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' mocha -r ts-node/register 'tests/**/*.ts'",
+    "test": "env NODE_OPTIONS=--no-experimental-strip-types TZ=Europe/Oslo TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' mocha -r ts-node/register 'tests/**/*.ts'",
     "posttest": "homey app validate",
     "lint": "eslint --ext .js,.ts --ignore-path .gitignore ."
   },
