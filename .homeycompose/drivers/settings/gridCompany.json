@@ -21,8 +21,8 @@
     {
       "id": "aenett",
       "label": {
-        "en": "Agder Energi Nett",
-        "no": "Agder Energi Nett"
+        "en": "Agder Energi Nett (now Glitre Nett)",
+        "no": "Agder Energi Nett (nå Glitre Nett)"
       }
     },
     {
@@ -37,6 +37,13 @@
       "label": {
         "en": "Elinett",
         "no": "Elinett"
+      }
+    },
+    {
+      "id": "elvenett",
+      "label": {
+        "en": "Elvenett",
+        "no": "Elvenett"
       }
     },
     {
@@ -63,15 +70,15 @@
     {
       "id": "glitre",
       "label": {
-        "en": "Glitre Energi",
-        "no": "Glitre Energi"
+        "en": "Glitre Nett",
+        "no": "Glitre Nett"
       }
     },
     {
       "id": "isaltennett",
       "label": {
-        "en": "ISalten Nett",
-        "no": "ISalten Nett"
+        "en": "ISalten Nett (now Stram)",
+        "no": "ISalten Nett (nå Stram)"
       }
     },
     {
@@ -126,8 +133,8 @@
     {
       "id": "morenett",
       "label": {
-        "en": "Mørenett",
-        "no": "Mørenett"
+        "en": "Mørenett (now Linja)",
+        "no": "Mørenett (nå Linja)"
       }
     },
     {
@@ -140,8 +147,8 @@
     {
       "id": "norgesnett",
       "label": {
-        "en": "Norgesnett",
-        "no": "Norgesnett"
+        "en": "Norgesnett (now Glitre Nett)",
+        "no": "Norgesnett (nå Glitre Nett)"
       }
     },
     {
@@ -161,8 +168,8 @@
     {
       "id": "vonett",
       "label": {
-        "en": "Vonett",
-        "no": "Vonett"
+        "en": "Vonett (now Tendranett)",
+        "no": "Vonett (nå Tendranett)"
       }
     }
   ]

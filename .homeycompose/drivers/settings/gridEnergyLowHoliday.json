@@ -1,0 +1,13 @@
+{
+  "id": "gridEnergyLowHoliday",
+  "type": "checkbox",
+  "label": {
+    "en": "Low price on public holidays",
+    "no": "Lav pris på helligdager"
+  },
+  "hint": {
+    "en": "Check if the low price is used on Norwegian public holidays.",
+    "no": "Velges hvis det er lav pris på helligdager."
+  },
+  "value": false
+}

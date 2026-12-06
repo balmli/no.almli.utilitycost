@@ -1,0 +1,141 @@
+{
+  "description": "Lenker til prissidene for nettselskapene i gridprices.json, til bruk ved oppdatering av satser. Sist sjekket 2026-12-06.",
+  "companies": {
+    "aenett": {
+      "id": "aenett",
+      "name": "Agder Energi Nett",
+      "priceUrl": "https://www.glitrenett.no/kunde/nettleie-og-priser/nettleiepriser-privatkunde",
+      "mergedInto": "glitre",
+      "note": "Fusjonert med Glitre Nett, bruker Glitre Netts priser."
+    },
+    "bkk": {
+      "id": "bkk",
+      "name": "BKK",
+      "priceUrl": "https://www.bkk.no/nettleiepriser/priser-privatkunder",
+      "note": "Dagtid 08-20 fra 2027-01-01 (06-22 i 2026). Lav pris i helger og på helligdager."
+    },
+    "elinett": {
+      "id": "elinett",
+      "name": "Elinett",
+      "priceUrl": "https://www.elinett.no/kunde/nettleie-2/nettleie",
+      "note": "Lav pris natt, helg og helligdager."
+    },
+    "elvenett": {
+      "id": "elvenett",
+      "name": "Elvenett",
+      "priceUrl": "https://www.elvenett.no/priser-og-avtaler/",
+      "note": "Fra 2026-09-01 teller effekt 22-06 med 0,7 i kapasitetsleddet. Dette er ikke modellert."
+    },
+    "elvia": {
+      "id": "elvia",
+      "name": "Elvia",
+      "priceUrl": "https://www.elvia.no/nettleie/alt-om-nettleiepriser/ny-pris-for-privatkunder-fra-1.-januar-2027",
+      "note": "Trinn 6-10 for 2027 er i tariffbladet: https://www.elvia.no/siteassets/dokumenter/priser/2027/tariffblad-1_0-privat-standard-2027.pdf"
+    },
+    "fagne": {
+      "id": "fagne",
+      "name": "Fagne",
+      "priceUrl": "https://fagne.no/kunde-og-nettleie/nettleie-priser-og-vilkar/priser-privatkunder/",
+      "note": "Ett trinn for 0-5 kW. Lav pris i helger."
+    },
+    "foie": {
+      "id": "foie",
+      "name": "Føie",
+      "priceUrl": "https://www.foie.no/nettleie/priser",
+      "note": "Siste trinn er 75 kW og over."
+    },
+    "glitre": {
+      "id": "glitre",
+      "name": "Glitre Nett",
+      "priceUrl": "https://www.glitrenett.no/kunde/nettleie-og-priser/nettleiepriser-privatkunde"
+    },
+    "isaltennett": {
+      "id": "isaltennett",
+      "name": "ISalten Nett",
+      "priceUrl": "https://www.stram.no/nettleiepris",
+      "mergedInto": "stram",
+      "note": "Nå Stram. Nordland: uten mva, elavgift 7,13 og Enova 1,0 øre/kWh lagt til. Lav pris natt, helg og helligdager."
+    },
+    "klive": {
+      "id": "klive",
+      "name": "Klive",
+      "priceUrl": "https://klive.no/har-strom/nettleiepriser/",
+      "note": "Ett energiledd hele døgnet. Over 100 kW bruker trinnet 100-150 kW."
+    },
+    "lede": {
+      "id": "lede",
+      "name": "Lede",
+      "priceUrl": "https://lede.no/priser/nettleie-privatkunder/",
+      "note": "Ett energiledd hele døgnet. Trinn over 50 kW er i PDF og ikke lagt inn."
+    },
+    "linea": {
+      "id": "linea",
+      "name": "Linea",
+      "priceUrl": "https://www.linea.no/no/kunde/nettleie/nettleiepriser",
+      "note": "Nordland: uten mva, elavgift 7,13 og Enova 1,0 øre/kWh lagt til. Lav pris i helger og bevegelige helligdager (appen bruker alle helligdager)."
+    },
+    "linja": {
+      "id": "linja",
+      "name": "Linja",
+      "priceUrl": "https://www.linja.no/nettleige",
+      "note": "Tariffark: https://cdn.sanity.io/files/zg947p2r/production/bd01ac92e47442325063298789baf13abdda3a8f.pdf"
+    },
+    "lnett": {
+      "id": "lnett",
+      "name": "Lnett",
+      "priceUrl": "https://www.l-nett.no/nettleie/priser-og-vilkar-privat/",
+      "note": "Energiledd oppgitt uten avgifter, elavgift og Enova lagt til. Trinn over 50 kW (2027) er ikke lagt inn."
+    },
+    "mellom": {
+      "id": "mellom",
+      "name": "Mellom",
+      "priceUrl": "https://mellom.no/nettleie/nettleiepriser-privat/",
+      "note": "Energiledd oppgitt uten avgifter, elavgift og Enova lagt til. Over 100 kW bruker trinnet 100-150 kW."
+    },
+    "midtnett": {
+      "id": "midtnett",
+      "name": "Midtnett",
+      "priceUrl": "https://midtnett.no/nettleie-informasjon-og-priser/",
+      "note": "Ett trinn for 0-5 kW."
+    },
+    "morenett": {
+      "id": "morenett",
+      "name": "Mørenett",
+      "priceUrl": "https://www.linja.no/nettleige",
+      "mergedInto": "linja",
+      "note": "Fusjonert med Linja, bruker Linjas priser."
+    },
+    "nettselskapet": {
+      "id": "nettselskapet",
+      "name": "Nettselskapet",
+      "priceUrl": "https://nettselskapet.as/strompris",
+      "note": "Sommer- og vinterpris (vinter jan-apr og nov-des) er lagt inn som egne validFrom-perioder."
+    },
+    "norgesnett": {
+      "id": "norgesnett",
+      "name": "Norgesnett",
+      "priceUrl": "https://www.glitrenett.no/kunde/nettleie-og-priser/nettleiepriser-privatkunde",
+      "mergedInto": "glitre",
+      "note": "Fusjonert med Glitre Nett, bruker Glitre Netts priser."
+    },
+    "tensio": {
+      "id": "tensio",
+      "name": "Tensio TS",
+      "priceUrl": "https://www.tensio.no/no/kunde/nettleie/nettleiepriser-for-privat",
+      "note": "Priser for Sør-Trøndelag (f.eks. Trondheim). Over 100 kW bruker trinnet 100-150 kW."
+    },
+    "tensionord": {
+      "id": "tensionord",
+      "name": "Tensio TN",
+      "priceUrl": "https://www.tensio.no/no/kunde/nettleie/nettleiepriser-for-privat",
+      "note": "Priser for Nord-Trøndelag (f.eks. Steinkjer). Over 100 kW bruker trinnet 100-150 kW."
+    },
+    "vonett": {
+      "id": "vonett",
+      "name": "Vonett",
+      "priceUrl": "https://www.tendranett.no/prisar-og-vilkar-for-nettleige",
+      "mergedInto": "tendranett",
+      "note": "Nå Tendranett. Ikke oppdatert: nettsiden hadde ugyldig sertifikat og viste ikke gjeldende priser (desember 2026)."
+    }
+  }
+}

@@ -6,5 +6,8 @@
     "invalid_cost_formula_msg": "Invalid electricity price formula: __message__",
     "invalid_cost_formula_fixed_amount": "Invalid formula for monthly fixed amount",
     "invalid_cost_formula_fixed_amount_msg": "Invalid formula for monthly fixed amount: __message__"
+  },
+  "settings": {
+    "gridEnergyDayStartBeforeEnd": "The day price must start before it ends"
   }
 }

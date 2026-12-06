@@ -4,7 +4,7 @@
   "main": "app.ts",
   "scripts": {
     "build": "tsc",
-    "test": "env TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' mocha -r ts-node/register 'tests/**/*.ts'",
+    "test": "env NODE_OPTIONS=--no-experimental-strip-types TZ=Europe/Oslo TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' mocha -r ts-node/register 'tests/**/*.ts'",
     "posttest": "homey app validate",
     "lint": "eslint --ext .js,.ts --ignore-path .gitignore ."
   },
@@ -15,8 +15,8 @@
   "license": "ISC",
   "dependencies": {
     "@balmli/homey-logger": "^1.0.0",
-    "@balmli/homey-utility-prices": "2.0.1",
-    "@balmli/homey-grid-prices": "^1.0.3",
+    "@balmli/homey-utility-prices": "2.0.2",
+    "@balmli/homey-grid-prices": "^1.1.0",
     "fparser": "^2.0.1",
     "p-queue": "6.6.2"
   },

@@ -1,11 +1,33 @@
 import moment from 'moment-timezone';
 
 import { NordpoolPrice, NordpoolPrices } from '@balmli/homey-utility-prices';
+import {isNorwegianHoliday} from "./holidays";
 import {DEFAULT_DEVICE_HANDLER_OPTIONS, DeviceHandlerOptions, DeviceSettings, StartValues, StoreValues} from "./types";
 
 const Formula = require('fparser');
 
 const MAX_VALID_POWER = 100_000;
+
+export const DEFAULT_GRID_DAY_START = 6;
+export const DEFAULT_GRID_DAY_END = 22;
+
+const GRID_CAPACITY_TIERS = [
+    {fromWh: 0, setting: 'gridCapacity0_2'},
+    {fromWh: 2000, setting: 'gridCapacity2_5'},
+    {fromWh: 5000, setting: 'gridCapacity5_10'},
+    {fromWh: 10000, setting: 'gridCapacity10_15'},
+    {fromWh: 15000, setting: 'gridCapacity15_20'},
+    {fromWh: 20000, setting: 'gridCapacity20_25'},
+    {fromWh: 25000, setting: 'gridCapacity25_50'},
+    {fromWh: 50000, setting: 'gridCapacity50_75'},
+    {fromWh: 75000, setting: 'gridCapacity75_100'},
+    {fromWh: 100000, setting: 'gridCapacity100_plus'},
+];
+
+const validHour = (hour: any, defaultHour: number): number => {
+    const h = Number(hour);
+    return hour !== undefined && hour !== null && hour !== '' && Number.isInteger(h) && h >= 0 && h <= 24 ? h : defaultHour;
+};
 
 export class DeviceHandler {
 
@@ -207,38 +229,37 @@ export class DeviceHandler {
 
     async gridPriceCalculation(aDate: any) {
         try {
-                const momentNow = moment(aDate);
-
-                const dayStart = moment(aDate).startOf('day').add(6, 'hour');
-                const dayEnd = moment(aDate).startOf('day').add(22, 'hour');
-                const daytime = momentNow.isSameOrAfter(dayStart) && momentNow.isBefore(dayEnd);
-                const isWeekend = momentNow.day() === 0 || momentNow.day() === 6;
-                const lowPrice = !daytime || this.settings.gridEnergyLowWeekends && isWeekend;
-
-                const price = (lowPrice ? this.settings.gridEnergyNight : this.settings.gridEnergyDay);
-
-                this.device.logger.debug(`Get grid energy price (new regime): Weekend: ${isWeekend}, Low Price: ${lowPrice}, price: ${price}`);
-                const gridConsumptionPrice = this.roundPrice(price);
-                await this.device.setCapabilityValue('meter_gridprice_incl', gridConsumptionPrice);
-                const utilityPrice = this.device.getCapabilityValue(`meter_price_incl`) || 0;
-                await this.device.setCapabilityValue('meter_price_sum', gridConsumptionPrice + utilityPrice);
+            const price = this.calcGridPrice(aDate);
+            await this.device.setCapabilityValue('meter_gridprice_incl', price);
+            const utilityPrice = this.device.getCapabilityValue(`meter_price_incl`) || 0;
+            await this.device.setCapabilityValue('meter_price_sum', price + utilityPrice);
         } catch (err) {
             this.device.logger.error(`Grid price formula failed: `, err);
         }
     }
 
+    /**
+     * Is the grid energy price low ("natt/helg/helligdag") at the given time?
+     * The day window is [gridEnergyDayStart, gridEnergyDayEnd) in local time, default 06-22.
+     */
+    isLowGridPrice(aDate: any): boolean {
+        const local = moment(aDate);
+        const dayStart = validHour(this.settings.gridEnergyDayStart, DEFAULT_GRID_DAY_START);
+        const dayEnd = validHour(this.settings.gridEnergyDayEnd, DEFAULT_GRID_DAY_END);
+        const hour = local.hour();
+        const daytime = hour >= dayStart && hour < dayEnd;
+        const isWeekend = local.day() === 0 || local.day() === 6;
+        return !daytime
+            || !!this.settings.gridEnergyLowWeekends && isWeekend
+            || !!this.settings.gridEnergyLowHoliday && isNorwegianHoliday(local);
+    }
+
     calcGridPrice(aDate: any): number {
         try {
-                const momentNow = moment(aDate);
-
-                const dayStart = moment(aDate).startOf('day').add(6, 'hour');
-                const dayEnd = moment(aDate).startOf('day').add(22, 'hour');
-                const daytime = momentNow.isSameOrAfter(dayStart) && momentNow.isBefore(dayEnd);
-                const isWeekend = momentNow.day() === 0 || momentNow.day() === 6;
-                const lowPrice = !daytime || this.settings.gridEnergyLowWeekends && isWeekend;
-
-                const price = (lowPrice ? this.settings.gridEnergyNight : this.settings.gridEnergyDay);
-                return this.roundPrice(price);
+            const lowPrice = this.isLowGridPrice(aDate);
+            const price = (lowPrice ? this.settings.gridEnergyNight : this.settings.gridEnergyDay);
+            this.device.logger.debug(`Get grid energy price: Low Price: ${lowPrice}, price: ${price}`);
+            return this.roundPrice(price);
         } catch (err) {
             this.device.logger.error(`Grid price formula failed: `, err);
         }
@@ -623,38 +644,31 @@ export class DeviceHandler {
         return 0;
     }
 
+    /**
+     * The capacity tiers in use. The first six tiers (0-25 kW) are always used.
+     * The tiers above 25 kW are only used when they have a price, otherwise the 20-25 kW tier covers all above 20 kW.
+     */
+    getGridCapacityTiers(): { fromWh: number, price: number }[] {
+        const tiers = GRID_CAPACITY_TIERS.map(({fromWh, setting}) => ({
+            fromWh,
+            price: (this.settings as any)[setting]
+        }));
+        return tiers.filter((tier, idx) => idx < 6 || Number.isFinite(Number(tier.price)) && Number(tier.price) > 0);
+    }
+
     getGridCapacity(sumConsumptionMaxHour: number): number {
-        if (sumConsumptionMaxHour < 2000) {
-            return this.settings.gridCapacity0_2;
-        } else if (sumConsumptionMaxHour >= 2000 && sumConsumptionMaxHour < 5000) {
-            return this.settings.gridCapacity2_5;
-        } else if (sumConsumptionMaxHour >= 5000 && sumConsumptionMaxHour < 10000) {
-            return this.settings.gridCapacity5_10;
-        } else if (sumConsumptionMaxHour >= 10000 && sumConsumptionMaxHour < 15000) {
-            return this.settings.gridCapacity10_15;
-        } else if (sumConsumptionMaxHour >= 15000 && sumConsumptionMaxHour < 20000) {
-            return this.settings.gridCapacity15_20;
-        } else if (sumConsumptionMaxHour >= 20000) {
-            return this.settings.gridCapacity20_25;
-        }
-        return this.settings.gridCapacity20_25;
+        const tiers = this.getGridCapacityTiers();
+        return tiers[this.getGridCapacityLevel(sumConsumptionMaxHour)].price;
     }
 
     getGridCapacityLevel(sumConsumptionMaxHour: number): number {
-        if (sumConsumptionMaxHour < 2000) {
-            return 0;
-        } else if (sumConsumptionMaxHour >= 2000 && sumConsumptionMaxHour < 5000) {
-            return 1;
-        } else if (sumConsumptionMaxHour >= 5000 && sumConsumptionMaxHour < 10000) {
-            return 2;
-        } else if (sumConsumptionMaxHour >= 10000 && sumConsumptionMaxHour < 15000) {
-            return 3;
-        } else if (sumConsumptionMaxHour >= 15000 && sumConsumptionMaxHour < 20000) {
-            return 4;
-        } else if (sumConsumptionMaxHour >= 20000) {
-            return 5;
+        const tiers = this.getGridCapacityTiers();
+        for (let level = tiers.length - 1; level > 0; level--) {
+            if (sumConsumptionMaxHour >= tiers[level].fromWh) {
+                return level;
+            }
         }
-        return 5;
+        return 0;
     }
 
 }

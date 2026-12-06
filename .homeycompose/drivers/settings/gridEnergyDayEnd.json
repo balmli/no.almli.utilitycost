@@ -1,0 +1,20 @@
+{
+  "id": "gridEnergyDayEnd",
+  "type": "number",
+  "label": {
+    "en": "Day ends",
+    "no": "Dagtid slutter"
+  },
+  "hint": {
+    "en": "Hour when the day price ends (local time). Default 22.",
+    "no": "Time når dagpris slutter (lokal tid). Standard 22."
+  },
+  "value": 22,
+  "min": 1,
+  "max": 24,
+  "step": 1,
+  "units": {
+    "en": "hour",
+    "no": "time"
+  }
+}

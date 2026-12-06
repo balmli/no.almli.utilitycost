@@ -1,0 +1,20 @@
+{
+  "id": "gridEnergyDayStart",
+  "type": "number",
+  "label": {
+    "en": "Day starts",
+    "no": "Dagtid starter"
+  },
+  "hint": {
+    "en": "Hour when the day price starts (local time). Default 6.",
+    "no": "Time når dagpris starter (lokal tid). Standard 6."
+  },
+  "value": 6,
+  "min": 0,
+  "max": 23,
+  "step": 1,
+  "units": {
+    "en": "hour",
+    "no": "time"
+  }
+}

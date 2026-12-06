@@ -6,10 +6,10 @@
     "no": "Natt og helg"
   },
   "hint": {
-    "en": "Grid energy price 22:00 - 06:00 and weekends per kWh incl. taxes.",
-    "no": "Energiledd 22:00 - 06:00 og helg pr. kWh inkl. mva og avgifter."
+    "en": "Grid energy price outside the day window, and in weekends/public holidays if selected, per kWh incl. taxes.",
+    "no": "Energiledd utenom dagtid, og i helger/helligdager hvis valgt, pr. kWh inkl. mva og avgifter."
   },
-  "value": 0.3990,
+  "value": 0.399,
   "min": 0,
   "max": 5,
   "units": {
