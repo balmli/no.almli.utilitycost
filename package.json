@@ -1,6 +1,6 @@
 {
   "name": "no.almli.utilitycost",
-  "version": "1.0.0",
+  "version": "1.13.0",
   "main": "app.ts",
   "scripts": {
     "build": "tsc",

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Entries were migrated from the historical release notes in `README.md`. Dates were not recorded in the original source.
 
+## 1.13.0
+- Data-driven grid tariffs: `gridEnergyDayStart`/`gridEnergyDayEnd` (day period, default 06–22), low price on Norwegian public holidays (`gridEnergyLowHoliday`) and capacity steps 25–50, 50–75, 75–100 and >100 kW. Supports BKK's 2027 tariff (day 08–20, low price weekends and holidays).
+- New grid prices apply at local midnight on their `validFrom` date.
+- Updated grid prices for most companies; added `data/gridcompanies.json` with links to price pages.
+- Node.js 24, build output in `.homeybuild`, dependencies from npmjs.org, tests with `tsx`.
+
 ## 1.12.0
 - Adopt `@balmli/homey-utility-prices` 2.x quarter-hour slots: fetch Nord Pool prices every 15 minutes and persist slot metadata.
 - Weight daily average spot price calculations by slot duration so mixed datasets (hourly vs quarter-hour) remain accurate.
