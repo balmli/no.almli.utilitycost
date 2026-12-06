@@ -14,9 +14,9 @@
   },
   "license": "ISC",
   "dependencies": {
-    "@balmli/homey-grid-prices": "^1.1.0",
-    "@balmli/homey-logger": "^1.0.0",
-    "@balmli/homey-utility-prices": "2.0.2",
+    "@balmli/homey-grid-prices": "^1.2.0",
+    "@balmli/homey-logger": "^1.1.0",
+    "@balmli/homey-utility-prices": "^2.1.0",
     "fparser": "^2.0.1",
     "p-queue": "6.6.2"
   },
