@@ -10,13 +10,13 @@ Homey app for calculating electricity and grid costs in Norway. The app tracks c
 - Ships with grid company tariff data and utilities in `data/` and `lib/`.
 
 ## Prerequisites
-- Node.js 18.20.8 (matches the current Homey CLI baseline).
+- Node.js 24 (the Node.js version Homey runs apps on).
 - Homey CLI (`npm install -g homey`) for validation and deployment.
 - Access to a Homey Pro/Cloud environment if you plan to run or debug the app.
 
 ## Setup
 1. Clone the repository and install dependencies with `npm install` (reinstall even if `node_modules/` is tracked to ensure a clean tree).
-2. Run `npm run build` to compile TypeScript into `build/`.
+2. Run `npm run build` to compile TypeScript into `.homeybuild/`.
 3. Execute `npm test` to run the mocha suite; the `posttest` hook triggers `homey app validate`.
 4. Use `homey app install --local` to side-load the build onto a development Homey when needed.
 
@@ -33,7 +33,7 @@ Homey app for calculating electricity and grid costs in Norway. The app tracks c
 - `drivers/`: Device driver and capability handlers.
 - `lib/`: Pricing logic, calculation utilities, and data loaders.
 - `data/`: JSON datasets for grid and electricity tariffs.
-- `tests/`: Mocha/Chai test suites executed via `ts-node`.
+- `tests/`: Mocha/Chai test suites, run with `tsx` (config in `.mocharc.json`; `tests/setup.ts` sets TZ=Europe/Oslo).
 - `assets/`: Icons and imagery used by the app.
 
 ## Releasing
