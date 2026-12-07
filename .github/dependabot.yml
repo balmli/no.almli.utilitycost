@@ -29,6 +29,11 @@ updates:
       # TypeScript majors need a manual check.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # eslint majors need the lint setup migrated; eslint-config-athom 4 needs eslint 9+.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint-config-athom
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
