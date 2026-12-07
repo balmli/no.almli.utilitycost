@@ -18,7 +18,7 @@
     "@balmli/homey-logger": "^1.1.0",
     "@balmli/homey-utility-prices": "^2.1.0",
     "fparser": "^2.0.1",
-    "p-queue": "6.6.2"
+    "p-queue": "10.0.0"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.6",
