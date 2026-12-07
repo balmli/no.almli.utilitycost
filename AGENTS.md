@@ -16,6 +16,7 @@
 - `npm test`: Run mocha tests (TypeScript via `tsx`, see `.mocharc.json`) and execute `homey app validate` afterward.
 - `npm run lint`: Apply ESLint rules aligned with `eslint-config-athom`.
 - GitHub Actions (`.github/workflows/validate.yml`) runs build, tests and Homey `publish`-level validation on pushes to `main` and on pull requests. Lint is not part of CI yet because the codebase does not currently pass `npm run lint`.
+- It calls the shared workflow `homey-app.yml` in https://github.com/balmli/.github, which also audits production dependencies (`npm audit --omit=dev --audit-level=high`). Change the shared checks there, not in this repository.
 - Prefer `rg`, `tsx`, and `eslint --fix` when automating searches or fixes; keep changes minimal and focused.
 - Homey CLI: `homey login` to authenticate, `homey app run` for live reload, `homey app install --local` to deploy a compiled build; reference https://apps.developer.homey.app/the-basics/getting-started/homey-cli for full workflow.
 
