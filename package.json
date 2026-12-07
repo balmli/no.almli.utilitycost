@@ -17,7 +17,7 @@
     "@balmli/homey-grid-prices": "^1.2.0",
     "@balmli/homey-logger": "^1.1.0",
     "@balmli/homey-utility-prices": "^2.1.0",
-    "fparser": "^2.0.1",
+    "fparser": "^2.1.0",
     "p-queue": "6.6.2"
   },
   "devDependencies": {
