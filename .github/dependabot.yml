@@ -34,6 +34,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: eslint-config-athom
         update-types: ["version-update:semver-major"]
+      # fparser 4 is ESM-only with an import-only export: require() fails in this CommonJS app.
+      - dependency-name: fparser
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
