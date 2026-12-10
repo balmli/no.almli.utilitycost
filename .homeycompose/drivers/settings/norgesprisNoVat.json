@@ -7,7 +7,7 @@
   },
   "value": false,
   "hint": {
-    "en": "Check if you live in Nordland, Troms or Finnmark (no VAT on electricity). Otherwise 25% VAT is added to the Norgespris. Only used with 'Norgespris'.",
-    "no": "Velges hvis du bor i Nordland, Troms eller Finnmark (ingen mva på strøm). Ellers legges 25 % mva til Norgespris. Brukes bare med 'Norgespris'."
+    "en": "Check if you live in Nordland, Troms or Finnmark (no VAT on electricity). Otherwise 25% VAT is added to the Norgespris. Above the monthly limit the 'Formula for electricity price' is used, so it must include the VAT that applies to you (the default formula adds 25%). Only used with 'Norgespris'.",
+    "no": "Velges hvis du bor i Nordland, Troms eller Finnmark (ingen mva på strøm). Ellers legges 25 % mva til Norgespris. Over den månedlige grensen brukes 'Formel for strømpris', så den må inneholde mva som gjelder for deg (standardformelen legger til 25 %). Brukes bare med 'Norgespris'."
   }
 }

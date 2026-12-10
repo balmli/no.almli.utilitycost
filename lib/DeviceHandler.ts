@@ -37,7 +37,6 @@ export class DeviceHandler {
     private settings!: DeviceSettings;
     private debug: boolean;
     private storeValues: StoreValues;
-    private lastSpotPrice?: number;
 
     constructor(homeyDevice: any, options?: DeviceHandlerOptions) {
         this.debug = false;
@@ -99,7 +98,7 @@ export class DeviceHandler {
         const str2 = str.replace(/PRICE_NORDPOOL/g, `[PRICE_NORDPOOL]`);
         const str3 = str2.replace(/MONTHLY_HOURS/g, `${numHoursInMonth}`);
         const parser = new Formula(str3);
-        if (price) {
+        if (price !== undefined) {
             return parser.evaluate({PRICE_NORDPOOL: price});
         } else {
             return parser.evaluate();
@@ -192,10 +191,24 @@ export class DeviceHandler {
      * Above the cap the supplier's (spot) price applies.
      */
     isAboveNorgesprisCap(aDate?: any): boolean {
-        const config = getNorgesprisConfig(moment(aDate).year());
+        const now = moment(aDate);
+        const config = getNorgesprisConfig(now.year());
         const cap = norgesprisCapKwh(config, this.settings.norgesprisPropertyType);
+        const lastUpdate = this.storeValues.lastConsumptionUpdate;
+        if (lastUpdate !== undefined && lastUpdate < moment(now).startOf('month').valueOf()) {
+            // No consumption registered yet this month: the stored month energy is from an earlier month.
+            return false;
+        }
         const monthEnergy = this.device.getCapabilityValue('meter_power.month') || 0;
         return monthEnergy >= cap;
+    }
+
+    /**
+     * Are the prices (e.g. for the prices API) the spot prices? True for the spot method, and for Norgespris above the cap.
+     */
+    usesSpotPrices(aDate?: any): boolean {
+        return this.settings.priceCalcMethod === 'nordpool_spot'
+            || (this.isNorgespris() && this.isAboveNorgesprisCap(aDate));
     }
 
     /**
@@ -210,9 +223,9 @@ export class DeviceHandler {
                 const config = getNorgesprisConfig(moment(aDate).year());
                 priceExcl = config.priceExcl;
                 priceIncl = norgesprisPriceIncl(config, this.settings.norgesprisNoVat);
-            } else if (this.lastSpotPrice !== undefined) {
-                priceExcl = this.lastSpotPrice;
-                priceIncl = this.roundPrice(this.evaluatePrice(this.settings.costFormula, this.lastSpotPrice));
+            } else if (this.storeValues.lastSpotPrice !== undefined) {
+                priceExcl = this.storeValues.lastSpotPrice;
+                priceIncl = this.roundPrice(this.evaluatePrice(this.settings.costFormula, this.storeValues.lastSpotPrice));
             } else {
                 return;
             }
@@ -238,7 +251,7 @@ export class DeviceHandler {
                 price = priceOrSlot.price;
                 gridPrice = this.calcGridPrice(priceOrSlot.startsAt);
             }
-            this.lastSpotPrice = price;
+            this.storeValues.lastSpotPrice = price;
             if (this.isNorgespris()) {
                 await this.norgesprisCalculation();
                 return;
@@ -374,6 +387,9 @@ export class DeviceHandler {
         }
         if (consumption !== undefined && consumption !== null && startOfValues.lastUpdate) {
             await this.calculateEnergy(consumption, startOfValues);
+            if (this.isNorgespris()) {
+                await this.norgesprisCalculation(startOfValues.now);
+            }
             await this.calculateUtilityCost(consumption, startOfValues);
             await this.calculateGridCost(consumption, startOfValues);
             await this.calculateMaxConsumptionHour(consumption, startOfValues);

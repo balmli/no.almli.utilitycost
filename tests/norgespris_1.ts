@@ -82,4 +82,69 @@ describe('Norgespris', function () {
             expect(dh.isAboveNorgesprisCap()).eq(true);
         });
     });
+
+    describe('Review fixes', function () {
+        it('Zero spot price is passed to the formula', async function () {
+            const {dh} = await create();
+            expect(dh.evaluatePrice('PRICE_NORDPOOL * 1.25 + 0.03', 0)).to.be.closeTo(0.03, 0.00001);
+        });
+        it('Month energy from an earlier month does not count as above the cap', async function () {
+            const {device, dh} = await create();
+            await device.setCapabilityValue('meter_power.month', 6000);
+            dh.getStoreValues().lastConsumptionUpdate = moment('2026-12-31T23:59:00').valueOf();
+            dh.getStoreValues().lastSpotPrice = 1;
+            expect(dh.isAboveNorgesprisCap(moment('2026-12-31T23:59:30'))).eq(true);
+            expect(dh.isAboveNorgesprisCap(moment('2027-01-01T00:00:00'))).eq(false);
+            await dh.norgesprisCalculation(moment('2027-01-01T00:00:00'));
+            expect(device.getCapabilityValue('meter_price_incl')).eq(0.5625);
+        });
+        it('Rollover through updateConsumption bills the new month at Norgespris', async function () {
+            const {device, dh} = await create();
+            await device.setCapabilityValue('meter_power.month', 6000);
+            await device.setCapabilityValue('meter_price_incl', 1.28);
+            await device.setCapabilityValue('meter_price_excl', 1);
+            dh.getStoreValues().lastSpotPrice = 1;
+            dh.getStoreValues().lastConsumptionUpdate = moment('2026-12-31T23:59:00').valueOf();
+            await dh.updateConsumption(1000, moment('2027-01-01T00:00:30'));
+            expect(device.getCapabilityValue('meter_price_incl')).eq(0.5625);
+            expect(device.getCapabilityValue('meter_power.month')).to.be.lessThan(1);
+        });
+        it('Switches to the spot price in the update that reaches the cap', async function () {
+            const {device, dh} = await create();
+            await device.setCapabilityValue('meter_power.month', 4995);
+            dh.getStoreValues().lastSpotPrice = 1;
+            dh.getStoreValues().lastConsumptionUpdate = moment('2027-01-15T12:00:00').valueOf();
+            await dh.updateConsumption(100000, moment('2027-01-15T12:06:00'));
+            expect(device.getCapabilityValue('meter_price_excl')).eq(1);
+        });
+        it('The last spot price survives a restart', async function () {
+            const {device, dh} = await create();
+            await dh.spotPriceCalculation(1);
+            await dh.storeStoreValues();
+            await device.setCapabilityValue('meter_power.month', 5000);
+            const dh2 = new DeviceHandler(device);
+            await dh2.norgesprisCalculation();
+            expect(device.getCapabilityValue('meter_price_excl')).eq(1);
+            expect(device.getCapabilityValue('meter_price_incl')).to.be.closeTo(1.2799, 0.0001);
+        });
+        it('Prices API uses spot prices above the cap only', async function () {
+            const {device, dh} = await create();
+            expect(dh.usesSpotPrices()).eq(false);
+            await device.setCapabilityValue('meter_power.month', 5000);
+            expect(dh.usesSpotPrices()).eq(true);
+        });
+        it('Spot method uses spot prices, fixed does not', async function () {
+            expect((await create({priceCalcMethod: 'nordpool_spot'})).dh.usesSpotPrices()).eq(true);
+            expect((await create({priceCalcMethod: 'fixed'})).dh.usesSpotPrices()).eq(false);
+        });
+        it('No financial support with Norgespris', async function () {
+            const {device, dh} = await create();
+            await device.setCapabilityValue('meter_financial_support', 0);
+            await device.setCapabilityValue('meter_price_excl', 2);
+            await device.setCapabilityValue('meter_price_incl', 2.5);
+            dh.getStoreValues().lastConsumptionUpdate = moment('2027-01-15T12:00:00').valueOf();
+            await dh.updateConsumption(1000, moment('2027-01-15T12:01:00'));
+            expect(device.getCapabilityValue('meter_financial_support')).eq(0);
+        });
+    });
 });

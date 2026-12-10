@@ -55,6 +55,7 @@ export class StoreValues {
     lastConsumptionUpdate?: number;
     highest_10_hours?: MaxConsumptionDay[];
     prevCapacityCost?: number;
+    lastSpotPrice?: number;
 }
 
 export class DeviceHandlerOptions {

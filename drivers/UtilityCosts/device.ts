@@ -427,7 +427,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
 
     getPrices() {
         const settings = this.getSettings();
-        if (settings.priceCalcMethod === 'nordpool_spot') {
+        if (this._dh.usesSpotPrices()) {
             const {fromDate, toDate, options} = this.getFetchParameters();
             const prices = this.pricesFetchClient.getPrices(this as Device, fromDate, toDate, options);
             return prices
