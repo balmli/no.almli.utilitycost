@@ -1045,8 +1045,8 @@
               "id": "norgesprisNoVat",
               "type": "checkbox",
               "label": {
-                "en": "Norgespris: no VAT",
-                "no": "Norgespris: uten mva"
+                "en": "Norgespris",
+                "no": "Norgespris"
               },
               "value": false,
               "hint": {
