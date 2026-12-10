@@ -19,6 +19,14 @@
         "$extends": "costFormula"
       },
       {
+        "id": "norgesprisPropertyType",
+        "$extends": "norgesprisPropertyType"
+      },
+      {
+        "id": "norgesprisNoVat",
+        "$extends": "norgesprisNoVat"
+      },
+      {
         "id": "costFormulaFixedAmount",
         "$extends": "costFormulaFixedAmount"
       },

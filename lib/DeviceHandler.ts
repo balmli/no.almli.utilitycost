@@ -2,6 +2,7 @@ import moment from 'moment-timezone';
 
 import { NordpoolPrice, NordpoolPrices } from '@balmli/homey-utility-prices';
 import {isNorwegianHoliday} from "./holidays";
+import {getNorgesprisConfig, norgesprisCapKwh, norgesprisPriceIncl} from "./norgespris";
 import {DEFAULT_DEVICE_HANDLER_OPTIONS, DeviceHandlerOptions, DeviceSettings, StartValues, StoreValues} from "./types";
 
 const Formula = require('fparser');
@@ -36,6 +37,7 @@ export class DeviceHandler {
     private settings!: DeviceSettings;
     private debug: boolean;
     private storeValues: StoreValues;
+    private lastSpotPrice?: number;
 
     constructor(homeyDevice: any, options?: DeviceHandlerOptions) {
         this.debug = false;
@@ -181,6 +183,49 @@ export class DeviceHandler {
         }
     }
 
+    isNorgespris(): boolean {
+        return this.settings.priceCalcMethod === 'norgespris';
+    }
+
+    /**
+     * Is the month's consumption at or above the Norgespris cap (5000 kWh for homes, 1000 kWh for cabins)?
+     * Above the cap the supplier's (spot) price applies.
+     */
+    isAboveNorgesprisCap(aDate?: any): boolean {
+        const config = getNorgesprisConfig(moment(aDate).year());
+        const cap = norgesprisCapKwh(config, this.settings.norgesprisPropertyType);
+        const monthEnergy = this.device.getCapabilityValue('meter_power.month') || 0;
+        return monthEnergy >= cap;
+    }
+
+    /**
+     * Norgespris price: the fixed price for the year up to the monthly cap, the spot price (via the cost formula)
+     * above the cap. Financial support (strømstøtte) does not apply with Norgespris.
+     */
+    async norgesprisCalculation(aDate?: any) {
+        try {
+            let priceExcl: number;
+            let priceIncl: number;
+            if (!this.isAboveNorgesprisCap(aDate)) {
+                const config = getNorgesprisConfig(moment(aDate).year());
+                priceExcl = config.priceExcl;
+                priceIncl = norgesprisPriceIncl(config, this.settings.norgesprisNoVat);
+            } else if (this.lastSpotPrice !== undefined) {
+                priceExcl = this.lastSpotPrice;
+                priceIncl = this.roundPrice(this.evaluatePrice(this.settings.costFormula, this.lastSpotPrice));
+            } else {
+                return;
+            }
+            const gridPrice = this.device.getCapabilityValue(`meter_gridprice_incl`) || 0;
+            await this.device.setCapabilityValue('meter_price_excl', priceExcl);
+            await this.device.setCapabilityValue('meter_price_incl', priceIncl);
+            await this.device.setCapabilityValue('meter_price_sum', priceIncl + gridPrice);
+            this.device.logger.verbose(`Norgespris calculation: ${priceIncl} (excl ${priceExcl})`);
+        } catch (err) {
+            this.device.logger.error('Norgespris calculation failed: ', err);
+        }
+    }
+
     async spotPriceCalculation(priceOrSlot: number | NordpoolPrice) {
         const costFormula = this.settings.costFormula;
         try {
@@ -192,6 +237,11 @@ export class DeviceHandler {
             } else {
                 price = priceOrSlot.price;
                 gridPrice = this.calcGridPrice(priceOrSlot.startsAt);
+            }
+            this.lastSpotPrice = price;
+            if (this.isNorgespris()) {
+                await this.norgesprisCalculation();
+                return;
             }
             const priceCalculated = this.roundPrice(this.evaluatePrice(costFormula, price));
             await this.device.setCapabilityValue('meter_price_excl', price);
@@ -426,7 +476,7 @@ export class DeviceHandler {
                 await this.device.setCapabilityValue(`meter_cost_lastmonth`, sumCostMonth + costYesterday);
             }
 
-            if (this.device.hasCapability('meter_financial_support')) {
+            if (this.device.hasCapability('meter_financial_support') && !this.isNorgespris()) {
               const priceSupport = Math.max(0.9 * (price_excl - 0.75), 0);
 
               const financialSupportToday = newDay ?

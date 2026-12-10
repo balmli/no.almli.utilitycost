@@ -3,6 +3,9 @@ export class DeviceSettings {
     priceArea!: string;
     costFormula!: string;
     costFormulaFixedAmount!: string;
+    adjustFinancialSupport?: boolean;
+    norgesprisPropertyType?: string;
+    norgesprisNoVat?: boolean;
 
     gridCapacity0_2!: number;
     gridCapacity2_5!: number;

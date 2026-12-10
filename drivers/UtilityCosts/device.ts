@@ -60,7 +60,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     }
 
     async addRemoveCapabilities(settings: any) {
-      if (settings.adjustFinancialSupport) {
+      if (settings.adjustFinancialSupport && settings.priceCalcMethod !== 'norgespris') {
         if (!this.hasCapability('meter_financial_support')) {
           await this.addCapability('meter_financial_support');
         }
@@ -73,10 +73,10 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
 
     setFetcherOptions(settings: any) {
         this.priceFetcher.setNordpoolOptions({currency: 'NOK', priceArea: settings.priceArea});
-        this.priceFetcher.setFetchMethod(settings.priceCalcMethod === 'nordpool_spot' ?
+        this.priceFetcher.setFetchMethod(settings.priceCalcMethod === 'nordpool_spot' || settings.priceCalcMethod === 'norgespris' ?
             PriceFetcherMethod.nordpool :
             PriceFetcherMethod.disabled);
-        this.priceFetcher.setAdjustFinancialSupport(settings.adjustFinancialSupport);
+        this.priceFetcher.setAdjustFinancialSupport(settings.adjustFinancialSupport && settings.priceCalcMethod !== 'norgespris');
         this.priceFetcher.setFetchMonthlyAverage(true);
         const fetchIntervalMinutes = 15;
         const fetchIntervalSeconds = fetchIntervalMinutes * 60;
@@ -328,6 +328,8 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
             const settings = this.getSettings();
             if (settings.priceCalcMethod === 'fixed') {
                 await this.onFixedPrices();
+            } else if (settings.priceCalcMethod === 'norgespris') {
+                await this._dh.norgesprisCalculation(localTime);
             }
             await this.checkGridPricesForNewDay(localTime);
             await this._dh.gridPriceCalculation(localTime);
@@ -442,7 +444,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
                         spotPriceExcl: p.price,
                     };
                 });
-        } else if (settings.priceCalcMethod === 'fixed') {
+        } else if (settings.priceCalcMethod === 'fixed' || settings.priceCalcMethod === 'norgespris') {
             const utilityPrice = this.getCapabilityValue(`meter_price_incl`) || 0;
             const dayStart = moment().startOf('day');
             const durationMinutes = 15;

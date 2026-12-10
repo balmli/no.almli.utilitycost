@@ -2,6 +2,9 @@
 
 All notable changes to this project are documented here. Entries were migrated from the historical release notes in `README.md`. Dates were not recorded in the original source.
 
+## Unreleased
+- New price calculation "Norgespris" with settings for home or cabin and no VAT (Nord-Norge). Uses the Norgespris for the year (2026: 40 øre, 2027: 45 øre excl. VAT; the 2027 price is the government's budget proposal) up to the monthly limit (5000 kWh for homes, 1000 kWh for cabins), then the spot price with your formula. Financial support is not used with Norgespris. Values are configured per year in `lib/norgespris.ts`.
+
 ## 1.13.0
 - Data-driven grid tariffs: `gridEnergyDayStart`/`gridEnergyDayEnd` (day period, default 06–22), low price on Norwegian public holidays (`gridEnergyLowHoliday`) and capacity steps 25–50, 50–75, 75–100 and >100 kW. Supports BKK's 2027 tariff (day 08–20, low price weekends and holidays).
 - New grid prices apply at local midnight on their `validFrom` date.
