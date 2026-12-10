@@ -427,24 +427,14 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
 
     getPrices() {
         const settings = this.getSettings();
-        if (this._dh.usesSpotPrices()) {
+        if (settings.priceCalcMethod === 'nordpool_spot' || settings.priceCalcMethod === 'norgespris') {
             const {fromDate, toDate, options} = this.getFetchParameters();
-            const prices = this.pricesFetchClient.getPrices(this as Device, fromDate, toDate, options);
-            return prices
-                .map((p: NordpoolPrice) => {
-                    const durationMinutes = p.durationMinutes ?? 60;
-                    const startsAt = p.startsAt;
-                    const priceInclTaxes = this._dh.calcSpotPrice(p.price) + this._dh.calcGridPrice(startsAt);
-                    return {
-                        time: p.time,
-                        startsAt,
-                        endsAt: p.endsAt,
-                        durationMinutes,
-                        price: priceInclTaxes,
-                        spotPriceExcl: p.price,
-                    };
-                });
-        } else if (settings.priceCalcMethod === 'fixed' || settings.priceCalcMethod === 'norgespris') {
+            const slots = this._dh.priceList(this.pricesFetchClient.getPrices(this as Device, fromDate, toDate, options));
+            if (slots.length > 0 || settings.priceCalcMethod === 'nordpool_spot') {
+                return slots;
+            }
+        }
+        if (settings.priceCalcMethod === 'fixed' || settings.priceCalcMethod === 'norgespris') {
             const utilityPrice = this.getCapabilityValue(`meter_price_incl`) || 0;
             const dayStart = moment().startOf('day');
             const durationMinutes = 15;

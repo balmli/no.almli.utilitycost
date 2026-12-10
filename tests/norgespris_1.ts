@@ -127,15 +127,31 @@ describe('Norgespris', function () {
             expect(device.getCapabilityValue('meter_price_excl')).eq(1);
             expect(device.getCapabilityValue('meter_price_incl')).to.be.closeTo(1.2799, 0.0001);
         });
-        it('Prices API uses spot prices above the cap only', async function () {
-            const {device, dh} = await create();
-            expect(dh.usesSpotPrices()).eq(false);
-            await device.setCapabilityValue('meter_power.month', 5000);
-            expect(dh.usesSpotPrices()).eq(true);
+        const slot = (iso: string, price: number) => {
+            const startsAt = moment(iso);
+            return {startsAt, endsAt: startsAt.clone().add(60, 'minutes'), time: startsAt.unix(), durationMinutes: 60, price};
+        };
+        it('Price list: Norgespris below the cap', async function () {
+            const {dh} = await create();
+            const list = dh.priceList([slot('2026-12-10T12:00:00', 1)]);
+            expect(list[0].price).eq(0.5);
+            expect(list[0].spotPriceExcl).eq(0.4);
         });
-        it('Spot method uses spot prices, fixed does not', async function () {
-            expect((await create({priceCalcMethod: 'nordpool_spot'})).dh.usesSpotPrices()).eq(true);
-            expect((await create({priceCalcMethod: 'fixed'})).dh.usesSpotPrices()).eq(false);
+        it('Price list: spot above the cap, Norgespris again in the next month', async function () {
+            const {device, dh} = await create();
+            await device.setCapabilityValue('meter_power.month', 5000);
+            dh.getStoreValues().lastConsumptionUpdate = moment('2026-12-10T11:59:00').valueOf();
+            const list = dh.priceList([slot('2026-12-10T12:00:00', 1), slot('2027-01-01T00:00:00', 1)]);
+            expect(list[0].price).to.be.closeTo(1.2799, 0.0001);
+            expect(list[0].spotPriceExcl).eq(1);
+            expect(list[1].price).eq(0.5625);
+            expect(list[1].spotPriceExcl).eq(0.45);
+        });
+        it('Price list: the spot method is unchanged', async function () {
+            const {dh} = await create({priceCalcMethod: 'nordpool_spot'});
+            const list = dh.priceList([slot('2026-12-10T12:00:00', 1)]);
+            expect(list[0].price).to.be.closeTo(1.2799, 0.0001);
+            expect(list[0].spotPriceExcl).eq(1);
         });
         it('No financial support with Norgespris', async function () {
             const {device, dh} = await create();

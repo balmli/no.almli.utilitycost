@@ -204,39 +204,61 @@ export class DeviceHandler {
     }
 
     /**
-     * Are the prices (e.g. for the prices API) the spot prices? True for the spot method, and for Norgespris above the cap.
+     * Norgespris at a time: the fixed price for the year up to the monthly cap, the spot price (via the cost formula)
+     * above the cap. Undefined above the cap when no spot price is known.
      */
-    usesSpotPrices(aDate?: any): boolean {
-        return this.settings.priceCalcMethod === 'nordpool_spot'
-            || (this.isNorgespris() && this.isAboveNorgesprisCap(aDate));
+    norgesprisPrice(aDate?: any, spotPrice?: number): { priceExcl: number, priceIncl: number } | undefined {
+        if (!this.isAboveNorgesprisCap(aDate)) {
+            const config = getNorgesprisConfig(moment(aDate).year());
+            return {priceExcl: config.priceExcl, priceIncl: norgesprisPriceIncl(config, this.settings.norgesprisNoVat)};
+        }
+        if (spotPrice === undefined || spotPrice === null) {
+            return undefined;
+        }
+        return {
+            priceExcl: spotPrice,
+            priceIncl: this.roundPrice(this.evaluatePrice(this.settings.costFormula, spotPrice, aDate))
+        };
     }
 
     /**
-     * Norgespris price: the fixed price for the year up to the monthly cap, the spot price (via the cost formula)
-     * above the cap. Financial support (strømstøtte) does not apply with Norgespris.
+     * Sets the Norgespris price. Financial support (strømstøtte) does not apply with Norgespris.
      */
     async norgesprisCalculation(aDate?: any) {
         try {
-            let priceExcl: number;
-            let priceIncl: number;
-            if (!this.isAboveNorgesprisCap(aDate)) {
-                const config = getNorgesprisConfig(moment(aDate).year());
-                priceExcl = config.priceExcl;
-                priceIncl = norgesprisPriceIncl(config, this.settings.norgesprisNoVat);
-            } else if (this.storeValues.lastSpotPrice !== undefined) {
-                priceExcl = this.storeValues.lastSpotPrice;
-                priceIncl = this.roundPrice(this.evaluatePrice(this.settings.costFormula, this.storeValues.lastSpotPrice));
-            } else {
+            const price = this.norgesprisPrice(aDate, this.storeValues.lastSpotPrice);
+            if (!price) {
+                this.device.logger.warn('Norgespris calculation: above the cap, but no spot price is known yet');
                 return;
             }
             const gridPrice = this.device.getCapabilityValue(`meter_gridprice_incl`) || 0;
-            await this.device.setCapabilityValue('meter_price_excl', priceExcl);
-            await this.device.setCapabilityValue('meter_price_incl', priceIncl);
-            await this.device.setCapabilityValue('meter_price_sum', priceIncl + gridPrice);
-            this.device.logger.verbose(`Norgespris calculation: ${priceIncl} (excl ${priceExcl})`);
+            await this.device.setCapabilityValue('meter_price_excl', price.priceExcl);
+            await this.device.setCapabilityValue('meter_price_incl', price.priceIncl);
+            await this.device.setCapabilityValue('meter_price_sum', price.priceIncl + gridPrice);
+            this.device.logger.verbose(`Norgespris calculation: ${price.priceIncl} (excl ${price.priceExcl})`);
         } catch (err) {
             this.device.logger.error('Norgespris calculation failed: ', err);
         }
+    }
+
+    /**
+     * Price list per slot (for the prices API): the spot price per slot, or with Norgespris the Norgespris per slot
+     * until the cap is reached (slots in a later month start over below the cap).
+     */
+    priceList(prices: NordpoolPrices) {
+        return prices.map((p: NordpoolPrice) => {
+            const startsAt = p.startsAt;
+            const norgespris = this.isNorgespris() ? this.norgesprisPrice(startsAt, p.price) : undefined;
+            const priceIncl = norgespris ? norgespris.priceIncl : this.calcSpotPrice(p.price);
+            return {
+                time: p.time,
+                startsAt,
+                endsAt: p.endsAt,
+                durationMinutes: p.durationMinutes ?? 60,
+                price: priceIncl + this.calcGridPrice(startsAt),
+                spotPriceExcl: norgespris ? norgespris.priceExcl : p.price,
+            };
+        });
     }
 
     async spotPriceCalculation(priceOrSlot: number | NordpoolPrice) {
