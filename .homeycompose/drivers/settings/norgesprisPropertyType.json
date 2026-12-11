@@ -7,8 +7,8 @@
   },
   "value": "home",
   "hint": {
-    "en": "Monthly limit for Norgespris: 5000 kWh for a home, 1000 kWh for a cabin / holiday home. Above the limit the spot price is used. Only used with 'Norgespris'.",
-    "no": "Månedlig grense for Norgespris: 5000 kWh for bolig, 1000 kWh for hytte / fritidsbolig. Over grensen brukes spotpris. Brukes bare med 'Norgespris'."
+    "en": "Monthly limit for Norgespris: 5000 kWh for a home, 1000 kWh for a cabin / holiday home. Above the limit the price from 'Price calculation' is used. Only used with 'Norgespris'.",
+    "no": "Månedlig grense for Norgespris: 5000 kWh for bolig, 1000 kWh for hytte / fritidsbolig. Over grensen brukes prisen fra 'Prisberegning'. Brukes bare med 'Norgespris'."
   },
   "values": [
     {

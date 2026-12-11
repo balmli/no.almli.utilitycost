@@ -39,3 +39,17 @@ export const norgesprisCapKwh = (config: NorgesprisYearConfig, propertyType?: st
 /** Norgespris incl. VAT, or excl. VAT only when `noVat` (Nordland, Troms and Finnmark). */
 export const norgesprisPriceIncl = (config: NorgesprisYearConfig, noVat?: boolean): number =>
     Math.round(100000 * config.priceExcl * (noVat ? 1 : NORGESPRIS_VAT_FACTOR)) / 100000;
+
+/**
+ * Settings to change when migrating to the 'Norgespris / financial support' dropdown (supportScheme), which replaces
+ * the 'Adjust for financial support' checkbox (adjustFinancialSupport) and the 'Norgespris' price calculation.
+ */
+export const supportSchemeMigration = (settings: any): Record<string, string> => {
+    if (settings.priceCalcMethod === 'norgespris') {
+        return {priceCalcMethod: 'nordpool_spot', supportScheme: 'norgespris'};
+    }
+    if (settings.adjustFinancialSupport === true) {
+        return {supportScheme: 'financial_support'};
+    }
+    return {};
+};

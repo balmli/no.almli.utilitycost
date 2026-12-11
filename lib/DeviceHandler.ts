@@ -183,7 +183,36 @@ export class DeviceHandler {
     }
 
     isNorgespris(): boolean {
-        return this.settings.priceCalcMethod === 'norgespris';
+        return this.settings.supportScheme === 'norgespris';
+    }
+
+    isFinancialSupport(): boolean {
+        return this.settings.supportScheme === 'financial_support';
+    }
+
+    /**
+     * The price of the electricity agreement ('Price calculation'): spot with the cost formula, fixed price
+     * from the cost formula, or the last price from flow. Undefined when no price is known yet.
+     */
+    agreementPrice(aDate?: any, spotPrice?: number): { priceExcl: number, priceIncl: number } | undefined {
+        if (this.settings.priceCalcMethod === 'fixed') {
+            const priceIncl = this.roundPrice(this.evaluatePrice(this.settings.costFormula, undefined, aDate));
+            return {priceExcl: this.roundPrice(priceIncl / 1.25), priceIncl};
+        }
+        if (this.settings.priceCalcMethod === 'flow') {
+            const priceIncl = this.storeValues.lastFlowPrice;
+            if (priceIncl === undefined || priceIncl === null) {
+                return undefined;
+            }
+            return {priceExcl: this.roundPrice(priceIncl / 1.25), priceIncl};
+        }
+        if (spotPrice === undefined || spotPrice === null) {
+            return undefined;
+        }
+        return {
+            priceExcl: spotPrice,
+            priceIncl: this.roundPrice(this.evaluatePrice(this.settings.costFormula, spotPrice, aDate))
+        };
     }
 
     /**
@@ -204,21 +233,15 @@ export class DeviceHandler {
     }
 
     /**
-     * Norgespris at a time: the fixed price for the year up to the monthly cap, the spot price (via the cost formula)
-     * above the cap. Undefined above the cap when no spot price is known.
+     * Norgespris at a time: the fixed price for the year up to the monthly cap, the price of the electricity
+     * agreement ('Price calculation') above the cap. Undefined above the cap when no agreement price is known.
      */
     norgesprisPrice(aDate?: any, spotPrice?: number): { priceExcl: number, priceIncl: number } | undefined {
         if (!this.isAboveNorgesprisCap(aDate)) {
             const config = getNorgesprisConfig(moment(aDate).year());
             return {priceExcl: config.priceExcl, priceIncl: norgesprisPriceIncl(config, this.settings.norgesprisNoVat)};
         }
-        if (spotPrice === undefined || spotPrice === null) {
-            return undefined;
-        }
-        return {
-            priceExcl: spotPrice,
-            priceIncl: this.roundPrice(this.evaluatePrice(this.settings.costFormula, spotPrice, aDate))
-        };
+        return this.agreementPrice(aDate, spotPrice);
     }
 
     /**
@@ -228,7 +251,7 @@ export class DeviceHandler {
         try {
             const price = this.norgesprisPrice(aDate, this.storeValues.lastSpotPrice);
             if (!price) {
-                this.device.logger.warn('Norgespris calculation: above the cap, but no spot price is known yet');
+                this.device.logger.warn('Norgespris calculation: above the cap, but no agreement price is known yet');
                 return;
             }
             const gridPrice = this.device.getCapabilityValue(`meter_gridprice_incl`) || 0;
@@ -301,6 +324,10 @@ export class DeviceHandler {
     async fixedPriceCalculation() {
         const costFormula = this.settings.costFormula;
         try {
+            if (this.isNorgespris()) {
+                await this.norgesprisCalculation();
+                return;
+            }
             const price = this.roundPrice(this.evaluatePrice(costFormula));
             await this.device.setCapabilityValue('meter_price_excl', this.roundPrice(price / 1.25));
             await this.device.setCapabilityValue('meter_price_incl', price);
@@ -354,6 +381,12 @@ export class DeviceHandler {
     async updatePrice(price: number) {
         try {
             await this.device.setSettings({'priceCalcMethod': 'flow'});
+            this.settings = {...this.settings, priceCalcMethod: 'flow'};
+            this.storeValues.lastFlowPrice = price;
+            if (this.isNorgespris()) {
+                await this.norgesprisCalculation();
+                return;
+            }
             await this.device.setCapabilityValue('meter_price_excl', this.roundPrice(price / 1.25));
             await this.device.setCapabilityValue('meter_price_incl', price);
             const gridPrice = this.device.getCapabilityValue(`meter_gridprice_incl`) || 0;

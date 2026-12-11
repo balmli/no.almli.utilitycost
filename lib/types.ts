@@ -3,7 +3,7 @@ export class DeviceSettings {
     priceArea!: string;
     costFormula!: string;
     costFormulaFixedAmount!: string;
-    adjustFinancialSupport?: boolean;
+    supportScheme?: string;
     norgesprisPropertyType?: string;
     norgesprisNoVat?: boolean;
 
@@ -56,6 +56,7 @@ export class StoreValues {
     highest_10_hours?: MaxConsumptionDay[];
     prevCapacityCost?: number;
     lastSpotPrice?: number;
+    lastFlowPrice?: number;
 }
 
 export class DeviceHandlerOptions {

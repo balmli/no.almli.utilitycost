@@ -2,13 +2,14 @@ import {expect} from 'chai';
 import moment from 'moment-timezone';
 
 import {DeviceHandler} from '../lib/DeviceHandler';
-import {getNorgesprisConfig, norgesprisCapKwh, norgesprisPriceIncl} from '../lib/norgespris';
+import {getNorgesprisConfig, norgesprisCapKwh, norgesprisPriceIncl, supportSchemeMigration} from '../lib/norgespris';
 import {HomeyDevice} from './HomeyDevice';
 
 const create = async (overrides: Record<string, any> = {}) => {
     const device = new HomeyDevice();
     await device.setSettings({
-        priceCalcMethod: 'norgespris',
+        priceCalcMethod: 'nordpool_spot',
+        supportScheme: 'norgespris',
         costFormula: 'PRICE_NORDPOOL * 1.25 + 0.0299',
         norgesprisPropertyType: 'home',
         gridEnergyDay: 0,
@@ -83,6 +84,52 @@ describe('Norgespris', function () {
         });
     });
 
+    describe('Agreement price above the cap', function () {
+        it('Fixed price: Norgespris below the cap, the fixed price above it', async function () {
+            const {device, dh} = await create({priceCalcMethod: 'fixed', costFormula: '1.5'});
+            await dh.fixedPriceCalculation();
+            expect(device.getCapabilityValue('meter_price_incl')).eq(0.5);
+            await device.setCapabilityValue('meter_power.month', 5000);
+            await dh.fixedPriceCalculation();
+            expect(device.getCapabilityValue('meter_price_incl')).eq(1.5);
+            expect(device.getCapabilityValue('meter_price_excl')).eq(1.2);
+        });
+        it('Fixed price without Norgespris is unchanged', async function () {
+            const {device, dh} = await create({priceCalcMethod: 'fixed', costFormula: '1.5', supportScheme: 'none'});
+            await dh.fixedPriceCalculation();
+            expect(device.getCapabilityValue('meter_price_incl')).eq(1.5);
+        });
+        it('From flow: Norgespris below the cap, the flow price above it', async function () {
+            const {device, dh} = await create({priceCalcMethod: 'flow'});
+            await dh.updatePrice(2);
+            expect(device.getCapabilityValue('meter_price_incl')).eq(0.5);
+            await device.setCapabilityValue('meter_power.month', 5000);
+            await dh.updatePrice(2);
+            expect(device.getCapabilityValue('meter_price_incl')).eq(2);
+            expect(device.getCapabilityValue('meter_price_excl')).eq(1.6);
+        });
+        it('From flow without Norgespris is unchanged', async function () {
+            const {device, dh} = await create({priceCalcMethod: 'flow', supportScheme: 'none'});
+            await dh.updatePrice(2);
+            expect(device.getCapabilityValue('meter_price_incl')).eq(2);
+        });
+    });
+
+    describe('Migration to supportScheme', function () {
+        it('Adjust for financial support becomes Financial support', function () {
+            expect(supportSchemeMigration({priceCalcMethod: 'nordpool_spot', adjustFinancialSupport: true}))
+                .deep.eq({supportScheme: 'financial_support'});
+        });
+        it('No financial support: nothing to change', function () {
+            expect(supportSchemeMigration({priceCalcMethod: 'fixed', adjustFinancialSupport: false})).deep.eq({});
+            expect(supportSchemeMigration({priceCalcMethod: 'fixed'})).deep.eq({});
+        });
+        it('Price calculation Norgespris becomes spot with Norgespris', function () {
+            expect(supportSchemeMigration({priceCalcMethod: 'norgespris', adjustFinancialSupport: true}))
+                .deep.eq({priceCalcMethod: 'nordpool_spot', supportScheme: 'norgespris'});
+        });
+    });
+
     describe('Review fixes', function () {
         it('Zero spot price is passed to the formula', async function () {
             const {dh} = await create();
@@ -148,7 +195,7 @@ describe('Norgespris', function () {
             expect(list[1].spotPriceExcl).eq(0.45);
         });
         it('Price list: the spot method is unchanged', async function () {
-            const {dh} = await create({priceCalcMethod: 'nordpool_spot'});
+            const {dh} = await create({supportScheme: 'none'});
             const list = dh.priceList([slot('2026-12-10T12:00:00', 1)]);
             expect(list[0].price).to.be.closeTo(1.2799, 0.0001);
             expect(list[0].spotPriceExcl).eq(1);

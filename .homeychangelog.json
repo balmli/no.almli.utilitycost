@@ -1,4 +1,8 @@
 {
+  "1.13.1": {
+    "en": "Grid tariffs: configurable day period, low price on public holidays and capacity steps above 25 kW (BKK 2027). Updated grid prices. Support for Norgespris.",
+    "no": "Nettleie: valgfri dagperiode, lav pris på helligdager og kapasitetstrinn over 25 kW (BKK 2027). Oppdaterte nettleiepriser. Støtte for Norgespris."
+  },
   "1.13.0": {
     "en": "Grid tariffs: configurable day period, low price on public holidays and capacity steps above 25 kW (BKK 2027). Updated grid prices. Node.js 24.",
     "no": "Nettleie: valgfri dagperiode, lav pris på helligdager og kapasitetstrinn over 25 kW (BKK 2027). Oppdaterte nettleiepriser. Node.js 24."

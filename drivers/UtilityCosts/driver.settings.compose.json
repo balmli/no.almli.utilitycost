@@ -19,20 +19,29 @@
         "$extends": "costFormula"
       },
       {
+        "id": "costFormulaFixedAmount",
+        "$extends": "costFormulaFixedAmount"
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Norgespris / Financial support",
+      "no": "Norgespris / Strømstøtte"
+    },
+    "children": [
+      {
+        "id": "supportScheme",
+        "$extends": "supportScheme"
+      },
+      {
         "id": "norgesprisPropertyType",
         "$extends": "norgesprisPropertyType"
       },
       {
         "id": "norgesprisNoVat",
         "$extends": "norgesprisNoVat"
-      },
-      {
-        "id": "costFormulaFixedAmount",
-        "$extends": "costFormulaFixedAmount"
-      },
-      {
-        "id": "adjustFinancialSupport",
-        "$extends": "adjustFinancialSupport"
       }
     ]
   },
