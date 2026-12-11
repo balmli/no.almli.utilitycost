@@ -1,0 +1,36 @@
+{
+  "id": "supportScheme",
+  "type": "dropdown",
+  "label": {
+    "en": "Norgespris / financial support",
+    "no": "Norgespris / strømstøtte"
+  },
+  "value": "none",
+  "hint": {
+    "en": "Select 'Financial support' if prices should be adjusted for 'strømstøtte'. Select 'Norgespris' if you have Norgespris: the Norgespris for the year is used up to the monthly limit, and the price from 'Price calculation' above it. Financial support is not used with Norgespris.",
+    "no": "Velg 'Strømstøtte' hvis priser skal korrigeres for strømstøtte. Velg 'Norgespris' hvis du har Norgespris: Norgespris for året brukes opp til månedlig grense, og prisen fra 'Prisberegning' over grensen. Strømstøtte brukes ikke med Norgespris."
+  },
+  "values": [
+    {
+      "id": "none",
+      "label": {
+        "en": "None",
+        "no": "Ingen"
+      }
+    },
+    {
+      "id": "financial_support",
+      "label": {
+        "en": "Financial support",
+        "no": "Strømstøtte"
+      }
+    },
+    {
+      "id": "norgespris",
+      "label": {
+        "en": "Norgespris",
+        "no": "Norgespris"
+      }
+    }
+  ]
+}

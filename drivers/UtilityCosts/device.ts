@@ -16,6 +16,7 @@ import {BaseDevice} from '../../lib/BaseDevice';
 
 import {DeviceSettings} from '../../lib/types';
 import {gridSettingsChanged, selectGridSettings, toDeviceGridSettings} from '../../lib/gridSettings';
+import {supportSchemeMigration} from '../../lib/norgespris';
 import {GridPriceFetcher, GridPricesFetchClient, GridSettingsConfig} from "@balmli/homey-grid-prices";
 
 module.exports = class UtilityCostsDevice extends BaseDevice {
@@ -60,7 +61,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     }
 
     async addRemoveCapabilities(settings: any) {
-      if (settings.adjustFinancialSupport) {
+      if (settings.supportScheme === 'financial_support') {
         if (!this.hasCapability('meter_financial_support')) {
           await this.addCapability('meter_financial_support');
         }
@@ -76,7 +77,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
         this.priceFetcher.setFetchMethod(settings.priceCalcMethod === 'nordpool_spot' ?
             PriceFetcherMethod.nordpool :
             PriceFetcherMethod.disabled);
-        this.priceFetcher.setAdjustFinancialSupport(settings.adjustFinancialSupport);
+        this.priceFetcher.setAdjustFinancialSupport(settings.supportScheme === 'financial_support');
         this.priceFetcher.setFetchMonthlyAverage(true);
         const fetchIntervalMinutes = 15;
         const fetchIntervalSeconds = fetchIntervalMinutes * 60;
@@ -218,10 +219,26 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
                 const priceDecimals = this.getSetting('priceDecimals');
                 await this.updatePriceDecimals(priceDecimals);
             }
-            await this.setStoreValue('version', 7).catch((err: any) => this.logger.error(err));
+            if (!!migVersion && migVersion < 8) {
+                await this.migrateSupportScheme();
+            }
+            await this.setStoreValue('version', 8).catch((err: any) => this.logger.error(err));
             this.logger.info(this.getName() + ' -> migrated OK');
         } catch (err) {
             this.logger.error(err);
+        }
+    }
+
+    /**
+     * 'Adjust for financial support' (adjustFinancialSupport) is replaced by the 'Norgespris / financial support'
+     * dropdown (supportScheme).
+     */
+    async migrateSupportScheme() {
+        const newSettings = supportSchemeMigration(this.getSettings());
+        if (Object.keys(newSettings).length > 0) {
+            await this.setSettings(newSettings);
+            this._dh.setSettings({...this.getSettings()});
+            this.logger.info(`Migrated settings: ${JSON.stringify(newSettings)}`);
         }
     }
 
@@ -326,7 +343,9 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
             this.clearCheckTime();
             const localTime = moment();
             const settings = this.getSettings();
-            if (settings.priceCalcMethod === 'fixed') {
+            if (this._dh.isNorgespris()) {
+                await this._dh.norgesprisCalculation(localTime);
+            } else if (settings.priceCalcMethod === 'fixed') {
                 await this.onFixedPrices();
             }
             await this.checkGridPricesForNewDay(localTime);
@@ -425,24 +444,15 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
 
     getPrices() {
         const settings = this.getSettings();
+        const norgespris = settings.supportScheme === 'norgespris';
         if (settings.priceCalcMethod === 'nordpool_spot') {
             const {fromDate, toDate, options} = this.getFetchParameters();
-            const prices = this.pricesFetchClient.getPrices(this as Device, fromDate, toDate, options);
-            return prices
-                .map((p: NordpoolPrice) => {
-                    const durationMinutes = p.durationMinutes ?? 60;
-                    const startsAt = p.startsAt;
-                    const priceInclTaxes = this._dh.calcSpotPrice(p.price) + this._dh.calcGridPrice(startsAt);
-                    return {
-                        time: p.time,
-                        startsAt,
-                        endsAt: p.endsAt,
-                        durationMinutes,
-                        price: priceInclTaxes,
-                        spotPriceExcl: p.price,
-                    };
-                });
-        } else if (settings.priceCalcMethod === 'fixed') {
+            const slots = this._dh.priceList(this.pricesFetchClient.getPrices(this as Device, fromDate, toDate, options));
+            if (slots.length > 0 || !norgespris) {
+                return slots;
+            }
+        }
+        if (settings.priceCalcMethod === 'fixed' || norgespris) {
             const utilityPrice = this.getCapabilityValue(`meter_price_incl`) || 0;
             const dayStart = moment().startOf('day');
             const durationMinutes = 15;

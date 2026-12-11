@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "no.almli.utilitycost",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "brandColor": "#167be5",
@@ -920,8 +920,8 @@
               },
               "value": "nordpool_spot",
               "hint": {
-                "en": "Method for calculating the electricity price.  Select 'Spot' for spot, and edit the 'Formula for electricity price' to add taxes and surcharges.  Select 'Fixed price' for fixed price agreements, and edit the 'Formula for electricity price' for the price.  Select 'From flow' if the price comes from a price source, eg. Tibber. ",
-                "no": "Metode for å beregne strømprisen.  Velg 'Spotpris' for spotprisavtaler, og editer 'Formel for strømpris' for å legge på mva og påslag.  Velg 'Fastpris' for fastpris, og legg inn prisen i 'Formel for strømpris'.  Velg 'Fra flow' hvis prisen kommer fra en priskilde, f.eks. Tibber. "
+                "en": "Method for calculating the electricity price.  Select 'Spot' for spot, and edit the 'Formula for electricity price' to add taxes and surcharges.  Select 'Fixed price' for fixed price agreements, and edit the 'Formula for electricity price' for the price.  Select 'From flow' if the price comes from a price source, eg. Tibber. With Norgespris, select the price of your electricity agreement here; it is used above the monthly limit.",
+                "no": "Metode for å beregne strømprisen.  Velg 'Spotpris' for spotprisavtaler, og editer 'Formel for strømpris' for å legge på mva og påslag.  Velg 'Fastpris' for fastpris, og legg inn prisen i 'Formel for strømpris'.  Velg 'Fra flow' hvis prisen kommer fra en priskilde, f.eks. Tibber. Med Norgespris velger du prisen i strømavtalen din her; den brukes over månedlig grense."
               },
               "values": [
                 {
@@ -1017,19 +1017,93 @@
                 "en": "Formula to calculate the fixed monthly electricity costs incl. taxes, which is independent of consumption. In NOK/month. ",
                 "no": "Formel for å beregne månedlig fastbeløp for strøm inkl. mva, som uavhengig av forbruk. I kr/mnd. "
               }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Norgespris / Financial support",
+            "no": "Norgespris / Strømstøtte"
+          },
+          "children": [
+            {
+              "id": "supportScheme",
+              "type": "dropdown",
+              "label": {
+                "en": "Norgespris / financial support",
+                "no": "Norgespris / strømstøtte"
+              },
+              "value": "none",
+              "hint": {
+                "en": "Select 'Financial support' if prices should be adjusted for 'strømstøtte'. Select 'Norgespris' if you have Norgespris: the Norgespris for the year is used up to the monthly limit, and the price from 'Price calculation' above it. Financial support is not used with Norgespris.",
+                "no": "Velg 'Strømstøtte' hvis priser skal korrigeres for strømstøtte. Velg 'Norgespris' hvis du har Norgespris: Norgespris for året brukes opp til månedlig grense, og prisen fra 'Prisberegning' over grensen. Strømstøtte brukes ikke med Norgespris."
+              },
+              "values": [
+                {
+                  "id": "none",
+                  "label": {
+                    "en": "None",
+                    "no": "Ingen"
+                  }
+                },
+                {
+                  "id": "financial_support",
+                  "label": {
+                    "en": "Financial support",
+                    "no": "Strømstøtte"
+                  }
+                },
+                {
+                  "id": "norgespris",
+                  "label": {
+                    "en": "Norgespris",
+                    "no": "Norgespris"
+                  }
+                }
+              ]
             },
             {
-              "id": "adjustFinancialSupport",
+              "id": "norgesprisPropertyType",
+              "type": "dropdown",
+              "label": {
+                "en": "Norgespris: type of property",
+                "no": "Norgespris: type bolig"
+              },
+              "value": "home",
+              "hint": {
+                "en": "Monthly limit for Norgespris: 5000 kWh for a home, 1000 kWh for a cabin / holiday home. Above the limit the price from 'Price calculation' is used. Only used with 'Norgespris'.",
+                "no": "Månedlig grense for Norgespris: 5000 kWh for bolig, 1000 kWh for hytte / fritidsbolig. Over grensen brukes prisen fra 'Prisberegning'. Brukes bare med 'Norgespris'."
+              },
+              "values": [
+                {
+                  "id": "home",
+                  "label": {
+                    "en": "Home",
+                    "no": "Bolig"
+                  }
+                },
+                {
+                  "id": "cabin",
+                  "label": {
+                    "en": "Cabin / holiday home",
+                    "no": "Hytte / fritidsbolig"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "norgesprisNoVat",
               "type": "checkbox",
               "label": {
-                "en": "Adjust for financial support",
-                "no": "Korrigér for strømstøtte"
+                "en": "Norgespris - no VAT",
+                "no": "Norgespris - ingen mva"
               },
+              "value": false,
               "hint": {
-                "en": "Check if prices should be adjusted, ref. 'strømstøtte'.",
-                "no": "Velges hvis priser skal korrigeres for strømstøtte."
-              },
-              "value": false
+                "en": "Check if you live in Nordland, Troms or Finnmark (no VAT on electricity). Otherwise 25% VAT is added to the Norgespris. Above the monthly limit the price from 'Price calculation' is used, so it must include the VAT that applies to you (the default formula adds 25%). Only used with 'Norgespris'.",
+                "no": "Velges hvis du bor i Nordland, Troms eller Finnmark (ingen mva på strøm). Ellers legges 25 % mva til Norgespris. Over den månedlige grensen brukes prisen fra 'Prisberegning', så den må inneholde mva som gjelder for deg (standardformelen legger til 25 %). Brukes bare med 'Norgespris'."
+              }
             }
           ]
         },

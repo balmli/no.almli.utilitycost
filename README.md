@@ -7,6 +7,7 @@ Homey app for calculating electricity and grid costs in Norway. The app tracks c
 - Provides flow cards for updating consumption, spot price, and grid configuration.
 - Handles 15-minute Nord Pool slots, exposing slot metadata (`startsAt`, `endsAt`, `durationMinutes`) to downstream consumers.
 - Calculates derived metrics such as total cost, grid capacity levels, and financial support.
+- Supports Norgespris and financial support (setting "Norgespris / strømstøtte"). With Norgespris: the fixed price per year (`lib/norgespris.ts`, 2026: 40 øre, 2027: 45 øre excl. VAT) up to the monthly limit (5000 kWh for homes, 1000 kWh for cabins), the price from the price calculation (spot, fixed price or flow) above it, and no financial support. Add a new year to `NORGESPRIS_CONFIG` when the rules change.
 - Ships with grid company tariff data and utilities in `data/` and `lib/`.
 
 ## Prerequisites

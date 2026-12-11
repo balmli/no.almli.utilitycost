@@ -1,0 +1,29 @@
+{
+  "id": "norgesprisPropertyType",
+  "type": "dropdown",
+  "label": {
+    "en": "Norgespris: type of property",
+    "no": "Norgespris: type bolig"
+  },
+  "value": "home",
+  "hint": {
+    "en": "Monthly limit for Norgespris: 5000 kWh for a home, 1000 kWh for a cabin / holiday home. Above the limit the price from 'Price calculation' is used. Only used with 'Norgespris'.",
+    "no": "Månedlig grense for Norgespris: 5000 kWh for bolig, 1000 kWh for hytte / fritidsbolig. Over grensen brukes prisen fra 'Prisberegning'. Brukes bare med 'Norgespris'."
+  },
+  "values": [
+    {
+      "id": "home",
+      "label": {
+        "en": "Home",
+        "no": "Bolig"
+      }
+    },
+    {
+      "id": "cabin",
+      "label": {
+        "en": "Cabin / holiday home",
+        "no": "Hytte / fritidsbolig"
+      }
+    }
+  ]
+}
