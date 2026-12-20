@@ -30,11 +30,12 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     gridPriceFetcher!: GridPriceFetcher;
     lastGridPricesDay?: string;
     private exportPriceRetries = new Map<string, number>();
+    private exportPriceDecimals?: number;
 
     async onInit(): Promise<void> {
         super.onInit();
         await this.migrate();
-        await this.addRemoveCapabilities(this.getSettings());
+        const addedExport = await this.addRemoveCapabilities(this.getSettings());
         this.pricesFetchClient = new PricesFetchClient({logger: this.logger});
         this.priceFetcher = new PriceFetcher({
             logger: this.logger,
@@ -52,7 +53,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
         this.priceFetcher.on('priceChanged', this.pricesChangedEvent.bind(this));
         this.gridPriceFetcher.on('gridPrices', this.gridPricesEvent.bind(this));
         this.setFetcherOptions(this.getSettings());
-        await this.syncExport({ at: Date.now() });
+        if (!addedExport) await this.syncExport({ at: Date.now() });
         this.priceFetcher.start();
         this.gridPriceFetcher.start();
         this.scheduleCheckTime(5);
@@ -66,20 +67,16 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     }
 
     async addRemoveCapabilities(settings: any) {
+      let addedExport = false;
       for (const id of exportCapabilities) {
         if (exportEnabled(settings) && !this.hasCapability(id)) {
           await this.addCapability(id);
+          addedExport = true;
         } else if (!exportEnabled(settings) && this.hasCapability(id)) {
           await this.removeCapability(id);
         }
       }
-      if (exportEnabled(settings)) {
-        const options = this.getCapabilityOptions('meter_export_price');
-        const decimals = settings.priceDecimals === 'DEC2' ? 2 : 5;
-        if (options.decimals !== decimals) {
-          await this.setCapabilityOptions('meter_export_price', { ...options, decimals });
-        }
-      }
+      if (addedExport || !exportEnabled(settings)) this.exportPriceDecimals = undefined;
       if (settings.supportScheme === 'financial_support') {
         if (!this.hasCapability('meter_financial_support')) {
           await this.addCapability('meter_financial_support');
@@ -89,6 +86,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
           await this.removeCapability('meter_financial_support');
         }
       }
+      return addedExport;
     }
 
     setFetcherOptions(settings: any) {
@@ -290,9 +288,10 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
         this.logger.debug(`Settings: DeviceSettings:`, ds);
         const at = Date.now();
         await this.commandQueue.add(async () => {
-            await this.addRemoveCapabilities(newSettings);
+            const addedExport = await this.addRemoveCapabilities(newSettings);
             this._dh.setSettings(ds);
-            await this.syncExport({ at });
+            const enablingExport = exportEnabled(ds) && !exportEnabled(oldSettings);
+            if (!addedExport && !enablingExport) await this.syncExport({ at });
         });
         this.setFetcherOptions(newSettings);
         if (!exportEnabled(ds)) this.pricesFetchClient.clearStorage(this);
@@ -357,7 +356,16 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     async refreshExport() {
         if (!exportEnabled(this._dh.getSettings())) return;
         const at = Date.now();
-        await this.commandQueue.add(() => this.syncExport({ at })).catch((err: Error) => this.logger.error(err));
+        await this.commandQueue.add(async () => {
+            const settings = this._dh.getSettings();
+            if (!exportEnabled(settings)) return;
+            await this.syncExport({ at });
+            const decimals = settings.priceDecimals === 'DEC2' ? 2 : 5;
+            if (decimals !== this.exportPriceDecimals) {
+                await this.setCapabilityOptions('meter_export_price', { decimals });
+                this.exportPriceDecimals = decimals;
+            }
+        }).catch((err: Error) => this.logger.error(err));
     }
 
     async onUpdateExportEnergy(energy: number) {

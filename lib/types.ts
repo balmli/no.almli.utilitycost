@@ -28,7 +28,7 @@ export class DeviceSettings {
     gridEnergyDayStart?: number;
     gridEnergyDayEnd?: number;
 
-    priceDecimals!: number;
+    priceDecimals!: 'DEC2' | 'DEC5';
     dailyConsumptionExclTaxes!: string;
     resetEnergyDaily!: boolean;
 }
