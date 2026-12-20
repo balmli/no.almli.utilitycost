@@ -770,6 +770,74 @@
         ]
       },
       {
+        "id": "update_export_energy",
+        "title": {
+          "en": "Update exported energy (kWh)",
+          "no": "Oppdater eksportert energi (kWh)"
+        },
+        "titleFormatted": {
+          "en": "Update exported energy with [[energy]] kWh",
+          "no": "Oppdater eksportert energi med [[energy]] kWh"
+        },
+        "hint": {
+          "en": "Use the cumulative reading for electricity supplied to the grid. The first reading sets the starting value.",
+          "no": "Bruk målerstanden for samlet energi levert til nettet. Første avlesning setter startverdien."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=UtilityCosts"
+          },
+          {
+            "name": "energy",
+            "type": "number",
+            "title": {
+              "en": "Exported energy (kWh)",
+              "no": "Eksportert energi (kWh)"
+            },
+            "placeholder": {
+              "en": "kWh",
+              "no": "kWh"
+            }
+          }
+        ]
+      },
+      {
+        "id": "update_export_price",
+        "title": {
+          "en": "Update export price",
+          "no": "Oppdater salgspris"
+        },
+        "titleFormatted": {
+          "en": "Update export price to [[price]] NOK/kWh",
+          "no": "Oppdater salgsprisen til [[price]] kr/kWh"
+        },
+        "hint": {
+          "en": "Select From Flow for export and supply the final price, including any adjustments. Negative prices are allowed.",
+          "no": "Velg Fra Flow for strømsalg og oppgi den endelige salgsprisen med eventuelle tillegg og fradrag. Prisen kan være negativ."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=UtilityCosts"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "title": {
+              "en": "Export price (NOK/kWh)",
+              "no": "Salgspris (kr/kWh)"
+            },
+            "placeholder": {
+              "en": "NOK/kWh",
+              "no": "kr/kWh"
+            }
+          }
+        ]
+      },
+      {
         "id": "update_price",
         "title": {
           "en": "Update price",
@@ -1103,6 +1171,71 @@
               "hint": {
                 "en": "Check if you live in Nordland, Troms or Finnmark (no VAT on electricity). Otherwise 25% VAT is added to the Norgespris. Above the monthly limit the price from 'Price calculation' is used, so it must include the VAT that applies to you (the default formula adds 25%). Only used with 'Norgespris'.",
                 "no": "Velges hvis du bor i Nordland, Troms eller Finnmark (ingen mva på strøm). Ellers legges 25 % mva til Norgespris. Over den månedlige grensen brukes prisen fra 'Prisberegning', så den må inneholde mva som gjelder for deg (standardformelen legger til 25 %). Brukes bare med 'Norgespris'."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Electricity sales",
+            "no": "Strømsalg"
+          },
+          "children": [
+            {
+              "id": "exportPriceCalcMethod",
+              "type": "dropdown",
+              "label": {
+                "en": "Export price calculation",
+                "no": "Beregning av salgspris"
+              },
+              "value": "disabled",
+              "hint": {
+                "en": "Choose how to price electricity sold to the grid. Norgespris and financial support only apply to electricity purchases.",
+                "no": "Velg hvordan prisen på strøm du selger til nettet skal beregnes. Norgespris og strømstøtte gjelder bare for strøm du kjøper."
+              },
+              "values": [
+                {
+                  "id": "disabled",
+                  "label": {
+                    "en": "Disabled",
+                    "no": "Deaktivert"
+                  }
+                },
+                {
+                  "id": "nordpool_spot",
+                  "label": {
+                    "en": "Spot",
+                    "no": "Spotpris"
+                  }
+                },
+                {
+                  "id": "fixed",
+                  "label": {
+                    "en": "Fixed price",
+                    "no": "Fastpris"
+                  }
+                },
+                {
+                  "id": "flow",
+                  "label": {
+                    "en": "From Flow",
+                    "no": "Fra Flow"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "exportCostFormula",
+              "type": "text",
+              "label": {
+                "en": "Formula for export price",
+                "no": "Formel for salgspris"
+              },
+              "value": "PRICE_NORDPOOL",
+              "hint": {
+                "en": "For spot, use PRICE_NORDPOOL for the raw spot price before VAT and adjustments, e.g. PRICE_NORDPOOL + 0.05. For fixed price, enter the price in NOK/kWh, e.g. 0.75. From Flow ignores this formula.",
+                "no": "Ved spotpris er PRICE_NORDPOOL spotprisen før mva og påslag. Bruk f.eks. PRICE_NORDPOOL + 0.05. Ved fastpris angir du prisen i kr/kWh, f.eks. 0.75. Formelen brukes ikke ved pris fra Flow."
               }
             }
           ]
@@ -2193,6 +2326,113 @@
       "insights": false,
       "uiComponent": null
     },
+    "meter_export_income_month": {
+      "type": "number",
+      "title": {
+        "en": "Export income this month",
+        "no": "Salgsinntekt denne måneden"
+      },
+      "desc": {
+        "en": "Income from electricity sold to the grid this month",
+        "no": "Inntekt fra salg av strøm til nettet denne måneden"
+      },
+      "decimals": 2,
+      "units": {
+        "en": "NOK",
+        "no": "kr"
+      },
+      "getable": true,
+      "setable": false,
+      "greyout": true,
+      "insights": true,
+      "icon": "/assets/dollar.svg"
+    },
+    "meter_export_income_today": {
+      "type": "number",
+      "title": {
+        "en": "Export income today",
+        "no": "Salgsinntekt i dag"
+      },
+      "desc": {
+        "en": "Income from electricity sold to the grid today",
+        "no": "Inntekt fra salg av strøm til nettet i dag"
+      },
+      "decimals": 2,
+      "units": {
+        "en": "NOK",
+        "no": "kr"
+      },
+      "getable": true,
+      "setable": false,
+      "greyout": true,
+      "insights": true,
+      "icon": "/assets/dollar.svg"
+    },
+    "meter_export_month": {
+      "type": "number",
+      "title": {
+        "en": "Exported this month",
+        "no": "Eksportert denne måneden"
+      },
+      "desc": {
+        "en": "Energy supplied to the grid this month",
+        "no": "Energi levert til nettet denne måneden"
+      },
+      "min": 0,
+      "decimals": 3,
+      "units": {
+        "en": "kWh",
+        "no": "kWh"
+      },
+      "getable": true,
+      "setable": false,
+      "greyout": true,
+      "insights": true,
+      "icon": "/assets/odometer.svg"
+    },
+    "meter_export_price": {
+      "type": "number",
+      "title": {
+        "en": "Export price",
+        "no": "Salgspris"
+      },
+      "desc": {
+        "en": "Current price for electricity sold to the grid",
+        "no": "Gjeldende pris for strøm solgt til nettet"
+      },
+      "decimals": 5,
+      "units": {
+        "en": "NOK/kWh",
+        "no": "kr/kWh"
+      },
+      "getable": true,
+      "setable": false,
+      "greyout": true,
+      "insights": true,
+      "icon": "/assets/pricetag.svg"
+    },
+    "meter_export_today": {
+      "type": "number",
+      "title": {
+        "en": "Exported today",
+        "no": "Eksportert i dag"
+      },
+      "desc": {
+        "en": "Energy supplied to the grid today",
+        "no": "Energi levert til nettet i dag"
+      },
+      "min": 0,
+      "decimals": 3,
+      "units": {
+        "en": "kWh",
+        "no": "kWh"
+      },
+      "getable": true,
+      "setable": false,
+      "greyout": true,
+      "insights": true,
+      "icon": "/assets/odometer.svg"
+    },
     "meter_financial_support": {
       "type": "number",
       "title": {
@@ -2345,6 +2585,48 @@
       "greyout": true,
       "insights": true,
       "icon": "/assets/pricetag.svg"
+    },
+    "meter_net_cost_month": {
+      "type": "number",
+      "title": {
+        "en": "Net cost this month",
+        "no": "Nettokostnad denne måneden"
+      },
+      "desc": {
+        "en": "Total cost this month minus export income",
+        "no": "Månedens samlede kostnad minus salgsinntekt"
+      },
+      "decimals": 2,
+      "units": {
+        "en": "NOK",
+        "no": "kr"
+      },
+      "getable": true,
+      "setable": false,
+      "greyout": true,
+      "insights": true,
+      "icon": "/assets/dollar.svg"
+    },
+    "meter_net_cost_today": {
+      "type": "number",
+      "title": {
+        "en": "Net cost today",
+        "no": "Nettokostnad i dag"
+      },
+      "desc": {
+        "en": "Total cost today minus export income",
+        "no": "Dagens samlede kostnad minus salgsinntekt"
+      },
+      "decimals": 2,
+      "units": {
+        "en": "NOK",
+        "no": "kr"
+      },
+      "getable": true,
+      "setable": false,
+      "greyout": true,
+      "insights": true,
+      "icon": "/assets/dollar.svg"
     },
     "meter_price_excl": {
       "type": "number",

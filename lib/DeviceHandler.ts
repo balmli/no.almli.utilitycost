@@ -2,6 +2,9 @@ import moment from 'moment-timezone';
 
 import { NordpoolPrice, NordpoolPrices } from '@balmli/homey-utility-prices';
 import {isNorwegianHoliday} from "./holidays";
+import {
+  calculateExport, exportEnabled, ExportState, ExportUpdate, ReadPrices,
+} from './exportAccounting';
 import {getNorgesprisConfig, norgesprisCapKwh, norgesprisPriceIncl} from "./norgespris";
 import {DEFAULT_DEVICE_HANDLER_OPTIONS, DeviceHandlerOptions, DeviceSettings, StartValues, StoreValues} from "./types";
 
@@ -116,6 +119,56 @@ export class DeviceHandler {
             } else {
                 throw new Error(this.device.homey.__('errors.invalid_cost_formula'));
             }
+        }
+    }
+
+    validateExportFormula(settings: DeviceSettings) {
+        if (!exportEnabled(settings) || settings.exportPriceCalcMethod === 'flow') return;
+        const formula = settings.exportCostFormula ?? 'PRICE_NORDPOOL';
+        this.validateCostFormula(formula);
+        const fixed = settings.exportPriceCalcMethod === 'fixed';
+        if ((fixed && formula.includes('PRICE_NORDPOOL'))
+            || !Number.isFinite(this.evaluatePrice(formula, fixed ? undefined : 1.23))) {
+            throw new Error(this.device.homey.__('errors.invalid_cost_formula'));
+        }
+    }
+
+    async updateExport(update: ExportUpdate, prices: ReadPrices) {
+        const previous: ExportState | undefined = this.device.getStoreValue('exportAccounting');
+        const enabled = exportEnabled(this.settings);
+        if (update.energy !== undefined && (!enabled || !Number.isFinite(update.energy) || update.energy < 0)) {
+            throw new Error(this.device.homey.__('errors.invalid_export_energy'));
+        }
+        if (update.price !== undefined && (this.settings.exportPriceCalcMethod !== 'flow' || !Number.isFinite(update.price))) {
+            throw new Error(this.device.homey.__('errors.invalid_export_price'));
+        }
+        if (!enabled && !previous) return;
+        if (update.energy !== undefined && previous?.meter && update.at < previous.meter.at) return;
+        const { state, price } = calculateExport(previous, this.settings, update, prices,
+            (formula, spot, at) => this.roundPrice(this.evaluatePrice(formula, spot, at)));
+        if (JSON.stringify(previous) !== JSON.stringify(state)) {
+            await this.device.setStoreValue('exportAccounting', state);
+        }
+        if (!enabled) return;
+        await this.publishExport(state, price ?? null);
+    }
+
+    async publishExport(state: ExportState, price: number | null) {
+        const pendingToday = state.pending.some((entry) => entry.at >= state.day);
+        const lastImport = this.storeValues.lastConsumptionUpdate ?? 0;
+        const dayCost = lastImport >= state.day ? this.device.getCapabilityValue('meter_sum_day') ?? 0 : 0;
+        const monthCost = lastImport >= state.month ? this.device.getCapabilityValue('meter_sum_month') ?? 0 : 0;
+        const values = {
+            meter_export_price: price,
+            meter_export_today: state.today,
+            meter_export_month: state.monthly,
+            meter_export_income_today: pendingToday ? null : state.incomeToday,
+            meter_export_income_month: state.pending.length ? null : state.incomeMonth,
+            meter_net_cost_today: pendingToday ? null : dayCost - state.incomeToday,
+            meter_net_cost_month: state.pending.length ? null : monthCost - state.incomeMonth,
+        };
+        for (const [id, value] of Object.entries(values)) {
+            if (this.device.getCapabilityValue(id) !== value) await this.device.setCapabilityValue(id, value);
         }
     }
 
@@ -430,6 +483,10 @@ export class DeviceHandler {
     }
 
     async updateConsumption(consumption: number | undefined, aDate: any) {
+        if (exportEnabled(this.settings) && consumption !== undefined) {
+            if (!Number.isFinite(consumption)) return;
+            consumption = Math.max(0, consumption);
+        }
         if (!!consumption && consumption > MAX_VALID_POWER) {
             return;
         }
@@ -437,6 +494,7 @@ export class DeviceHandler {
         const startOfValues = await this.startOfValues(momentNow);
         if (consumption === undefined) {
             consumption = this.device.getCapabilityValue('meter_consumption');
+            if (exportEnabled(this.settings) && consumption != null) consumption = Math.max(0, consumption);
         } else {
             await this.device.setCapabilityValue('meter_consumption', consumption);
         }
@@ -458,6 +516,8 @@ export class DeviceHandler {
 
         const lastUpdate = this.storeValues.lastConsumptionUpdate;
         const lastEnergy = this.device.getCapabilityValue('meter_energy');
+        if (exportEnabled(this.settings)
+            && (!Number.isFinite(energy) || energy < 0 || (lastUpdate && thisUpdate <= lastUpdate))) return;
         await this.device.setCapabilityValue('meter_energy', energy);
 
         if (lastEnergy === undefined || lastEnergy === null || !lastUpdate) {

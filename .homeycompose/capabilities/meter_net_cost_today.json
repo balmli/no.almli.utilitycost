@@ -1,0 +1,21 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Net cost today",
+    "no": "Nettokostnad i dag"
+  },
+  "desc": {
+    "en": "Total cost today minus export income",
+    "no": "Dagens samlede kostnad minus salgsinntekt"
+  },
+  "decimals": 2,
+  "units": {
+    "en": "NOK",
+    "no": "kr"
+  },
+  "getable": true,
+  "setable": false,
+  "greyout": true,
+  "insights": true,
+  "icon": "/assets/dollar.svg"
+}

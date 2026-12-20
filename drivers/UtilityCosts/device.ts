@@ -15,6 +15,9 @@ import {
 import {BaseDevice} from '../../lib/BaseDevice';
 
 import {DeviceSettings} from '../../lib/types';
+import {
+  exportCapabilities, exportEnabled, ExportState, ExportUpdate,
+} from '../../lib/exportAccounting';
 import {gridSettingsChanged, selectGridSettings, toDeviceGridSettings} from '../../lib/gridSettings';
 import {supportSchemeMigration} from '../../lib/norgespris';
 import {GridPriceFetcher, GridPricesFetchClient, GridSettingsConfig} from "@balmli/homey-grid-prices";
@@ -26,6 +29,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     gridPricesFetchClient!: GridPricesFetchClient;
     gridPriceFetcher!: GridPriceFetcher;
     lastGridPricesDay?: string;
+    private exportPriceRetries = new Map<string, number>();
 
     async onInit(): Promise<void> {
         super.onInit();
@@ -48,6 +52,7 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
         this.priceFetcher.on('priceChanged', this.pricesChangedEvent.bind(this));
         this.gridPriceFetcher.on('gridPrices', this.gridPricesEvent.bind(this));
         this.setFetcherOptions(this.getSettings());
+        await this.syncExport({ at: Date.now() });
         this.priceFetcher.start();
         this.gridPriceFetcher.start();
         this.scheduleCheckTime(5);
@@ -61,6 +66,20 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     }
 
     async addRemoveCapabilities(settings: any) {
+      for (const id of exportCapabilities) {
+        if (exportEnabled(settings) && !this.hasCapability(id)) {
+          await this.addCapability(id);
+        } else if (!exportEnabled(settings) && this.hasCapability(id)) {
+          await this.removeCapability(id);
+        }
+      }
+      if (exportEnabled(settings)) {
+        const options = this.getCapabilityOptions('meter_export_price');
+        const decimals = settings.priceDecimals === 'DEC2' ? 2 : 5;
+        if (options.decimals !== decimals) {
+          await this.setCapabilityOptions('meter_export_price', { ...options, decimals });
+        }
+      }
       if (settings.supportScheme === 'financial_support') {
         if (!this.hasCapability('meter_financial_support')) {
           await this.addCapability('meter_financial_support');
@@ -74,7 +93,8 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
 
     setFetcherOptions(settings: any) {
         this.priceFetcher.setNordpoolOptions({currency: 'NOK', priceArea: settings.priceArea});
-        this.priceFetcher.setFetchMethod(settings.priceCalcMethod === 'nordpool_spot' ?
+        const needsSpot = settings.priceCalcMethod === 'nordpool_spot' || settings.exportPriceCalcMethod === 'nordpool_spot';
+        this.priceFetcher.setFetchMethod(needsSpot ?
             PriceFetcherMethod.nordpool :
             PriceFetcherMethod.disabled);
         this.priceFetcher.setAdjustFinancialSupport(settings.supportScheme === 'financial_support');
@@ -250,6 +270,9 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
         if (changedKeys.includes('costFormula')) {
             this._dh.validateCostFormula(newSettings.costFormula);
         }
+        if (changedKeys.includes('exportCostFormula') || changedKeys.includes('exportPriceCalcMethod')) {
+            this._dh.validateExportFormula(newSettings);
+        }
         if (changedKeys.includes('costFormulaFixedAmount')) {
             this._dh.validateCostFormulaFixedAmount(newSettings.costFormulaFixedAmount);
         }
@@ -265,10 +288,14 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
             ...newSettings
         };
         this.logger.debug(`Settings: DeviceSettings:`, ds);
-        await this.addRemoveCapabilities(newSettings);
-        this._dh.setSettings(ds);
+        const at = Date.now();
+        await this.commandQueue.add(async () => {
+            await this.addRemoveCapabilities(newSettings);
+            this._dh.setSettings(ds);
+            await this.syncExport({ at });
+        });
         this.setFetcherOptions(newSettings);
-        this.pricesFetchClient.clearStorage(this);
+        if (!exportEnabled(ds)) this.pricesFetchClient.clearStorage(this);
         this.gridPricesFetchClient.clearStorage(this);
         this.priceFetcher.start();
         this.gridPriceFetcher.start();
@@ -276,7 +303,10 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     }
 
     async pricesEvent(prices: NordpoolPrices) {
-        await this._dh.spotPricesCalculation(prices);
+        if (this._dh.getSettings().priceCalcMethod === 'nordpool_spot') {
+            await this._dh.spotPricesCalculation(prices);
+        }
+        await this.refreshExport();
     }
 
     async monthlyAveragePriceEvent(monthlyAverage: number | undefined) {
@@ -284,7 +314,68 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
     }
 
     async pricesChangedEvent(currentPrice: NordpoolPrice) {
-        await this._dh.spotPriceCalculation(currentPrice);
+        if (this._dh.getSettings().priceCalcMethod === 'nordpool_spot') {
+            await this._dh.spotPriceCalculation(currentPrice);
+        }
+        await this.refreshExport();
+    }
+
+    async syncExport(update: ExportUpdate, cache = new Map<string, NordpoolPrices>()) {
+        await this._dh.updateExport(update, (day, priceArea) => {
+            const key = `${day}-${priceArea}`;
+            if (!cache.has(key)) {
+                const date = moment(day);
+                cache.set(key, this.pricesFetchClient.getPrices(this, date, date, { currency: 'NOK', priceArea }));
+            }
+            return cache.get(key)!;
+        });
+    }
+
+    async recoverExportPrices() {
+        if (!exportEnabled(this._dh.getSettings())) return;
+        const state: ExportState | undefined = this.getStoreValue('exportAccounting');
+        const now = Date.now();
+        for (const [key, retryAt] of this.exportPriceRetries) {
+            if (now >= retryAt) this.exportPriceRetries.delete(key);
+        }
+        for (const entry of state?.pending ?? []) {
+            const priceArea = entry.rate.area;
+            if (!priceArea) continue;
+            const day = moment(entry.at).startOf('day');
+            const key = `${day.valueOf()}-${priceArea}`;
+            if (this.exportPriceRetries.has(key)) continue;
+            this.exportPriceRetries.set(key, now + 3600000);
+            const prices = await this.pricesFetchClient.nordpool.fetchPricesForDay(day, { currency: 'NOK', priceArea });
+            if (prices?.length && !this._deleted) {
+                const at = Date.now();
+                await this.commandQueue.add(() => this.syncExport({ at }, new Map([[key, prices]])));
+            }
+            break;
+        }
+    }
+
+    async refreshExport() {
+        if (!exportEnabled(this._dh.getSettings())) return;
+        const at = Date.now();
+        await this.commandQueue.add(() => this.syncExport({ at })).catch((err: Error) => this.logger.error(err));
+    }
+
+    async onUpdateExportEnergy(energy: number) {
+        const at = Date.now();
+        await this.commandQueue.add(() => this.syncExport({ at, energy }));
+    }
+
+    async onUpdateExportPrice(price: number) {
+        const at = Date.now();
+        await this.commandQueue.add(() => this.syncExport({ at, price }));
+    }
+
+    async onMeterResetAll() {
+        const at = Date.now();
+        await this.commandQueue.add(async () => {
+            await super.onMeterResetAll();
+            await this.syncExport({ at, reset: true });
+        });
     }
 
     async gridPricesEvent(prices: GridSettingsConfig) {
@@ -351,10 +442,12 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
             await this.checkGridPricesForNewDay(localTime);
             await this._dh.gridPriceCalculation(localTime);
             if (this._dh.getStoreValues().consumptionMinute) {
-                this.commandQueue.add(async () => {
-                    await this._dh.updateConsumption(undefined, localTime);
+                await this.commandQueue.add(async () => {
+                    if (this._dh.getStoreValues().consumptionMinute) await this._dh.updateConsumption(undefined, moment());
                 });
             }
+            await this.refreshExport();
+            this.recoverExportPrices().catch((err) => this.logger.error(err));
         } catch (err) {
             this.logger.error(err);
         } finally {
@@ -378,18 +471,33 @@ module.exports = class UtilityCostsDevice extends BaseDevice {
 
     async onUpdateConsumption(consumption: number) {
         this.logger.debug(`New consumption: ${consumption}`);
-        this.commandQueue.add(async () => {
+        const now = moment();
+        await this.commandQueue.add(async () => {
             this._dh.getStoreValues().consumptionMinute = true;
-            await this._dh.updateConsumption(consumption, moment());
+            await this._dh.updateConsumption(consumption, now);
+            await this.afterImport(now.valueOf());
         });
     }
 
     async onUpdateEnergy(energy: number) {
         this.logger.debug(`New energy: ${energy}`);
-        this.commandQueue.add(async () => {
+        const now = moment();
+        await this.commandQueue.add(async () => {
             this._dh.getStoreValues().consumptionMinute = false;
-            await this._dh.updateEnergy(energy, moment());
+            await this._dh.updateEnergy(energy, now);
+            await this.afterImport(now.valueOf());
         });
+    }
+
+    async afterImport(at: number) {
+        if (!exportEnabled(this._dh.getSettings())) return;
+        await this._dh.storeStoreValues();
+        const state: ExportState | undefined = this.getStoreValue('exportAccounting');
+        if (state && state.day === moment(at).startOf('day').valueOf()) {
+            await this._dh.publishExport(state, this.getCapabilityValue('meter_export_price'));
+        } else {
+            await this.syncExport({ at });
+        }
     }
 
     async onSetUtilityCostsSettings(args: any) {

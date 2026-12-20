@@ -2,6 +2,8 @@ export class DeviceSettings {
     priceCalcMethod!: string;
     priceArea!: string;
     costFormula!: string;
+    exportPriceCalcMethod?: 'disabled' | 'nordpool_spot' | 'fixed' | 'flow';
+    exportCostFormula?: string;
     costFormulaFixedAmount!: string;
     supportScheme?: string;
     norgesprisPropertyType?: string;

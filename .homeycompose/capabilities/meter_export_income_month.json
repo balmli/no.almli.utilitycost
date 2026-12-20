@@ -1,0 +1,21 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Export income this month",
+    "no": "Salgsinntekt denne måneden"
+  },
+  "desc": {
+    "en": "Income from electricity sold to the grid this month",
+    "no": "Inntekt fra salg av strøm til nettet denne måneden"
+  },
+  "decimals": 2,
+  "units": {
+    "en": "NOK",
+    "no": "kr"
+  },
+  "getable": true,
+  "setable": false,
+  "greyout": true,
+  "insights": true,
+  "icon": "/assets/dollar.svg"
+}

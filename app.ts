@@ -27,6 +27,12 @@ class UtilityCostsApp extends Homey.App {
         this.homey.flow.getActionCard('update_energy')
             .registerRunListener((args, state) => args.device.onUpdateEnergy(args.energy));
 
+        this.homey.flow.getActionCard('update_export_energy')
+            .registerRunListener((args) => args.device.onUpdateExportEnergy(args.energy));
+
+        this.homey.flow.getActionCard('update_export_price')
+            .registerRunListener((args) => args.device.onUpdateExportPrice(args.price));
+
         this.homey.flow.getActionCard('update_price')
             .registerRunListener((args, state) => args.device.onUpdatePrice(args.price));
 

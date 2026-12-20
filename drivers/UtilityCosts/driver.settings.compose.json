@@ -48,6 +48,23 @@
   {
     "type": "group",
     "label": {
+      "en": "Electricity sales",
+      "no": "Strømsalg"
+    },
+    "children": [
+      {
+        "id": "exportPriceCalcMethod",
+        "$extends": "exportPriceCalcMethod"
+      },
+      {
+        "id": "exportCostFormula",
+        "$extends": "exportCostFormula"
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
       "en": "Grid company",
       "no": "Nettselskap"
     },

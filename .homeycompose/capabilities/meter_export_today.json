@@ -1,0 +1,22 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Exported today",
+    "no": "Eksportert i dag"
+  },
+  "desc": {
+    "en": "Energy supplied to the grid today",
+    "no": "Energi levert til nettet i dag"
+  },
+  "min": 0,
+  "decimals": 3,
+  "units": {
+    "en": "kWh",
+    "no": "kWh"
+  },
+  "getable": true,
+  "setable": false,
+  "greyout": true,
+  "insights": true,
+  "icon": "/assets/odometer.svg"
+}
