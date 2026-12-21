@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 
-import { NordpoolPrice, NordpoolPrices } from '@balmli/homey-utility-prices';
+import { financialSupportPerKwh, NordpoolPrice, NordpoolPrices } from '@balmli/homey-utility-prices';
 import {isNorwegianHoliday} from "./holidays";
 import {getNorgesprisConfig, norgesprisCapKwh, norgesprisPriceIncl} from "./norgespris";
 import {DEFAULT_DEVICE_HANDLER_OPTIONS, DeviceHandlerOptions, DeviceSettings, StartValues, StoreValues} from "./types";
@@ -548,7 +548,7 @@ export class DeviceHandler {
             }
 
             if (this.device.hasCapability('meter_financial_support') && !this.isNorgespris()) {
-              const priceSupport = Math.max(0.9 * (price_excl - 0.75), 0);
+              const priceSupport = financialSupportPerKwh(price_excl, moment(thisUpdate).year());
 
               const financialSupportToday = newDay ?
                 consumption * (thisUpdate - startOfDay) / (1000 * 3600000) * priceSupport
