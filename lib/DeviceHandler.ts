@@ -430,6 +430,9 @@ export class DeviceHandler {
     }
 
     async updateConsumption(consumption: number | undefined, aDate: any) {
+        if (consumption !== undefined && !Number.isFinite(consumption)) {
+            return;
+        }
         if (!!consumption && consumption > MAX_VALID_POWER) {
             return;
         }
@@ -453,15 +456,33 @@ export class DeviceHandler {
     }
 
     async updateEnergy(energy: number, aDate: any) {
+        if (!Number.isFinite(energy)) {
+            return;
+        }
         const momentNow = moment(aDate);
         const thisUpdate = momentNow.valueOf();
 
         const lastUpdate = this.storeValues.lastConsumptionUpdate;
         const lastEnergy = this.device.getCapabilityValue('meter_energy');
-        await this.device.setCapabilityValue('meter_energy', energy);
 
         if (lastEnergy === undefined || lastEnergy === null || !lastUpdate) {
+            await this.device.setCapabilityValue('meter_energy', energy);
             this.storeValues.lastConsumptionUpdate = thisUpdate;
+            return;
+        }
+
+        if (thisUpdate <= lastUpdate) {
+            // No time has passed: keep the last reading, so the next one includes this energy.
+            return;
+        }
+
+        await this.device.setCapabilityValue('meter_energy', energy);
+
+        if (energy < lastEnergy) {
+            // The meter was reset or replaced: use the new reading as the baseline.
+            // Update with 0 W instead of returning, so a new day, month or year is still detected.
+            this.device.logger.info(`Energy meter reset: ${lastEnergy} => ${energy}`);
+            await this.updateConsumption(0, aDate);
             return;
         }
 
