@@ -209,5 +209,16 @@ describe('Norgespris', function () {
             await dh.updateConsumption(1000, moment('2027-01-15T12:01:00'));
             expect(device.getCapabilityValue('meter_financial_support')).eq(0);
         });
+        it('Financial support uses the threshold of the year', async function () {
+            for (const [year, expected] of [[2026, 0.9 * (2 - 0.77) / 60], [2027, 0.9 * (2 - 0.79) / 60]]) {
+                const {device, dh} = await create({supportScheme: 'financial_support'});
+                await device.setCapabilityValue('meter_financial_support', 0);
+                await device.setCapabilityValue('meter_price_excl', 2);
+                await device.setCapabilityValue('meter_price_incl', 2.5);
+                dh.getStoreValues().lastConsumptionUpdate = moment(`${year}-01-15T12:00:00`).valueOf();
+                await dh.updateConsumption(1000, moment(`${year}-01-15T12:01:00`));
+                expect(device.getCapabilityValue('meter_financial_support')).to.be.closeTo(expected, 1e-9);
+            }
+        });
     });
 });
