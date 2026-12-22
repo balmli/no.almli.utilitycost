@@ -1,0 +1,21 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Export income today",
+    "no": "Salgsinntekt i dag"
+  },
+  "desc": {
+    "en": "Income from electricity sold to the grid today",
+    "no": "Inntekt fra salg av strøm til nettet i dag"
+  },
+  "decimals": 2,
+  "units": {
+    "en": "NOK",
+    "no": "kr"
+  },
+  "getable": true,
+  "setable": false,
+  "greyout": true,
+  "insights": true,
+  "icon": "/assets/dollar.svg"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "exportPriceCalcMethod",
+  "type": "dropdown",
+  "label": {
+    "en": "Export price calculation",
+    "no": "Beregning av salgspris"
+  },
+  "value": "disabled",
+  "hint": {
+    "en": "Choose how to price electricity sold to the grid. Norgespris and financial support only apply to electricity purchases.",
+    "no": "Velg hvordan prisen på strøm du selger til nettet skal beregnes. Norgespris og strømstøtte gjelder bare for strøm du kjøper."
+  },
+  "values": [
+    {
+      "id": "disabled",
+      "label": {
+        "en": "Disabled",
+        "no": "Deaktivert"
+      }
+    },
+    {
+      "id": "nordpool_spot",
+      "label": {
+        "en": "Spot",
+        "no": "Spotpris"
+      }
+    },
+    {
+      "id": "fixed",
+      "label": {
+        "en": "Fixed price",
+        "no": "Fastpris"
+      }
+    },
+    {
+      "id": "flow",
+      "label": {
+        "en": "From Flow",
+        "no": "Fra Flow"
+      }
+    }
+  ]
+}

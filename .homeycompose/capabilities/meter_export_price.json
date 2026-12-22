@@ -1,0 +1,21 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Export price",
+    "no": "Salgspris"
+  },
+  "desc": {
+    "en": "Current price for electricity sold to the grid",
+    "no": "Gjeldende pris for strøm solgt til nettet"
+  },
+  "decimals": 5,
+  "units": {
+    "en": "NOK/kWh",
+    "no": "kr/kWh"
+  },
+  "getable": true,
+  "setable": false,
+  "greyout": true,
+  "insights": true,
+  "icon": "/assets/pricetag.svg"
+}

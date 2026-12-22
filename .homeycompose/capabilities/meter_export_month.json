@@ -1,0 +1,22 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Exported this month",
+    "no": "Eksportert denne måneden"
+  },
+  "desc": {
+    "en": "Energy supplied to the grid this month",
+    "no": "Energi levert til nettet denne måneden"
+  },
+  "min": 0,
+  "decimals": 3,
+  "units": {
+    "en": "kWh",
+    "no": "kWh"
+  },
+  "getable": true,
+  "setable": false,
+  "greyout": true,
+  "insights": true,
+  "icon": "/assets/odometer.svg"
+}

@@ -2,6 +2,8 @@
   "name": "Electricity Bill",
   "nameDevice": "Electricity Bill Component",
   "errors": {
+    "invalid_export_energy": "Enable export and supply a non-negative cumulative reading in kWh.",
+    "invalid_export_price": "Select From Flow for export and supply a price in NOK/kWh.",
     "invalid_cost_formula": "Invalid electricity price formula",
     "invalid_cost_formula_msg": "Invalid electricity price formula: __message__",
     "invalid_cost_formula_fixed_amount": "Invalid formula for monthly fixed amount",

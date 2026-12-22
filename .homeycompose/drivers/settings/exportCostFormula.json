@@ -1,0 +1,13 @@
+{
+  "id": "exportCostFormula",
+  "type": "text",
+  "label": {
+    "en": "Formula for export price",
+    "no": "Formel for salgspris"
+  },
+  "value": "PRICE_NORDPOOL",
+  "hint": {
+    "en": "For spot, use PRICE_NORDPOOL for the raw spot price before VAT and adjustments, e.g. PRICE_NORDPOOL + 0.05. For fixed price, enter the price in NOK/kWh, e.g. 0.75. From Flow ignores this formula.",
+    "no": "Ved spotpris er PRICE_NORDPOOL spotprisen før mva og påslag. Bruk f.eks. PRICE_NORDPOOL + 0.05. Ved fastpris angir du prisen i kr/kWh, f.eks. 0.75. Formelen brukes ikke ved pris fra Flow."
+  }
+}
