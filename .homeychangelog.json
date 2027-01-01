@@ -1,4 +1,8 @@
 {
+  "1.13.2": {
+    "en": "Energy and costs no longer go down when the energy meter is reset or replaced. Financial support now uses the correct limit and coverage for each year.",
+    "no": "Energi og kostnader går ikke lenger ned når strømmåleren nullstilles eller byttes. Strømstøtte bruker nå riktig grense og dekningsgrad for hvert år."
+  },
   "1.13.1": {
     "en": "Grid tariffs: configurable day period, low price on public holidays and capacity steps above 25 kW (BKK 2027). Updated grid prices. Support for Norgespris.",
     "no": "Nettleie: valgfri dagperiode, lav pris på helligdager og kapasitetstrinn over 25 kW (BKK 2027). Oppdaterte nettleiepriser. Støtte for Norgespris."
