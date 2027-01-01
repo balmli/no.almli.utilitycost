@@ -100,4 +100,73 @@ describe('Update energy', function () {
         });
     });
 
+    describe('Meter resets and repeated readings', function () {
+        const createHandler = () => {
+            const device = new HomeyDevice();
+            device.setSettings({resetEnergyDaily: true});
+            device.setCapabilityValue('meter_price_incl', 1.5);
+            device.setCapabilityValue('meter_gridprice_incl', 0.5);
+            return {device, dh: new DeviceHandler(device)};
+        };
+
+        it('A lower reading is a new baseline and does not reduce energy or costs', async function () {
+            const {device, dh} = createHandler();
+            await dh.updateEnergy(1000, '2022-01-12T10:00:00+01:00');
+            await dh.updateEnergy(1002, '2022-01-12T11:00:00+01:00');
+            await dh.updateEnergy(0, '2022-01-12T12:00:00+01:00');
+
+            expect(device.getCapabilityValue('meter_energy')).eq(0);
+            expect(device.getCapabilityValue('meter_consumption')).eq(0);
+            expect(device.getCapabilityValue('meter_power.acc')).closeTo(2, 0.00001);
+            expect(device.getCapabilityValue('meter_power.month')).closeTo(2, 0.00001);
+            expect(device.getCapabilityValue('meter_power.year')).closeTo(2, 0.00001);
+            expect(device.getCapabilityValue('meter_cost_today')).closeTo(3, 0.00001);
+            expect(device.getCapabilityValue('meter_grid_today')).closeTo(1, 0.00001);
+
+            await dh.updateEnergy(1, '2022-01-12T13:00:00+01:00');
+            expect(device.getCapabilityValue('meter_consumption')).closeTo(1000, 0.00001);
+            expect(device.getCapabilityValue('meter_power.month')).closeTo(3, 0.00001);
+            expect(device.getCapabilityValue('meter_cost_today')).closeTo(4.5, 0.00001);
+        });
+
+        it('A reset across midnight at the end of a month still starts a new day and month', async function () {
+            const {device, dh} = createHandler();
+            await dh.updateEnergy(0, '2022-01-31T22:00:00+01:00');
+            await dh.updateEnergy(2, '2022-01-31T23:50:00+01:00');
+            await dh.updateEnergy(0, '2022-02-01T00:10:00+01:00');
+
+            expect(device.getCapabilityValue('meter_power.acc')).closeTo(0, 0.00001);
+            expect(device.getCapabilityValue('meter_power.month')).closeTo(0, 0.00001);
+            expect(device.getCapabilityValue('meter_power.prevmonth')).closeTo(2, 0.00001);
+            expect(device.getCapabilityValue('meter_power.year')).closeTo(2, 0.00001);
+            expect(device.getCapabilityValue('meter_cost_today')).closeTo(0, 0.00001);
+            expect(device.getCapabilityValue('meter_cost_yesterday')).closeTo(3, 0.00001);
+            expect(device.getCapabilityValue('meter_cost_lastmonth')).closeTo(3, 0.00001);
+        });
+
+        it('Readings with the same timestamp do not lose energy or give NaN', async function () {
+            const {device, dh} = createHandler();
+            await dh.updateEnergy(10, '2022-01-12T10:00:00+01:00');
+            await dh.updateEnergy(11, '2022-01-12T11:00:00+01:00');
+            await dh.updateEnergy(11, '2022-01-12T11:00:00+01:00');
+            await dh.updateEnergy(12, '2022-01-12T11:00:00+01:00');
+            expect(device.getCapabilityValue('meter_consumption')).closeTo(1000, 0.00001);
+            expect(device.getCapabilityValue('meter_power.month')).closeTo(1, 0.00001);
+
+            await dh.updateEnergy(13, '2022-01-12T12:00:00+01:00');
+            expect(device.getCapabilityValue('meter_power.month')).closeTo(3, 0.00001);
+            expect(device.getCapabilityValue('meter_cost_today')).closeTo(4.5, 0.00001);
+        });
+
+        it('Invalid numbers are ignored', async function () {
+            const {device, dh} = createHandler();
+            await dh.updateEnergy(10, '2022-01-12T10:00:00+01:00');
+            await dh.updateEnergy(NaN, '2022-01-12T10:30:00+01:00');
+            await dh.updateConsumption(NaN, '2022-01-12T10:40:00+01:00');
+            await dh.updateEnergy(11, '2022-01-12T11:00:00+01:00');
+            expect(device.getCapabilityValue('meter_energy')).eq(11);
+            expect(device.getCapabilityValue('meter_power.month')).closeTo(1, 0.00001);
+        });
+    });
+
 });
