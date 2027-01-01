@@ -2,8 +2,9 @@
 
 All notable changes to this project are documented here. Entries were migrated from the historical release notes in `README.md`. Dates were not recorded in the original source.
 
-## Unreleased
+## 1.13.2
 - Energy and costs no longer go down when the energy meter is reset or replaced. The first reading after a reset is used as the new starting point.
+- Financial support (strømstøtte) uses the limit and coverage of each year (2026: 77 øre, 2027: 79 øre excl. VAT, 90 %).
 
 ## 1.13.1
 - Norgespris: new setting group "Norgespris / Strømstøtte" with the dropdown "Norgespris / strømstøtte" (none, financial support or Norgespris), the property type (home or cabin) and no VAT (Nord-Norge). The price calculation (spot, fixed price or from flow) is the price of your electricity agreement. With Norgespris, the Norgespris for the year (2026: 40 øre, 2027: 45 øre excl. VAT; the 2027 price is the government's budget proposal) is used up to the monthly limit (5000 kWh for homes, 1000 kWh for cabins), then the price of your agreement. Financial support is not used with Norgespris. Values are configured per year in `lib/norgespris.ts`.

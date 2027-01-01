@@ -5,6 +5,9 @@ import {DeviceHandler} from '../lib/DeviceHandler';
 import {getNorgesprisConfig, norgesprisCapKwh, norgesprisPriceIncl, supportSchemeMigration} from '../lib/norgespris';
 import {HomeyDevice} from './HomeyDevice';
 
+/** Norgespris incl. VAT for the current year, so tests do not break when the year changes. */
+const thisYearPriceIncl = () => norgesprisPriceIncl(getNorgesprisConfig(new Date().getFullYear()));
+
 const create = async (overrides: Record<string, any> = {}) => {
     const device = new HomeyDevice();
     await device.setSettings({
@@ -67,7 +70,7 @@ describe('Norgespris', function () {
         it('Uses the spot price above the home cap', async function () {
             const {device, dh} = await create();
             await dh.spotPriceCalculation(1);
-            expect(device.getCapabilityValue('meter_price_incl')).eq(0.5);
+            expect(device.getCapabilityValue('meter_price_incl')).to.be.closeTo(thisYearPriceIncl(), 0.00001);
             await device.setCapabilityValue('meter_power.month', 5000);
             await dh.spotPriceCalculation(1);
             expect(device.getCapabilityValue('meter_price_excl')).eq(1);
@@ -88,7 +91,7 @@ describe('Norgespris', function () {
         it('Fixed price: Norgespris below the cap, the fixed price above it', async function () {
             const {device, dh} = await create({priceCalcMethod: 'fixed', costFormula: '1.5'});
             await dh.fixedPriceCalculation();
-            expect(device.getCapabilityValue('meter_price_incl')).eq(0.5);
+            expect(device.getCapabilityValue('meter_price_incl')).to.be.closeTo(thisYearPriceIncl(), 0.00001);
             await device.setCapabilityValue('meter_power.month', 5000);
             await dh.fixedPriceCalculation();
             expect(device.getCapabilityValue('meter_price_incl')).eq(1.5);
@@ -102,7 +105,7 @@ describe('Norgespris', function () {
         it('From flow: Norgespris below the cap, the flow price above it', async function () {
             const {device, dh} = await create({priceCalcMethod: 'flow'});
             await dh.updatePrice(2);
-            expect(device.getCapabilityValue('meter_price_incl')).eq(0.5);
+            expect(device.getCapabilityValue('meter_price_incl')).to.be.closeTo(thisYearPriceIncl(), 0.00001);
             await device.setCapabilityValue('meter_power.month', 5000);
             await dh.updatePrice(2);
             expect(device.getCapabilityValue('meter_price_incl')).eq(2);
